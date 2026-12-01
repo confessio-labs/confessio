@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from attaching.models import TextNote
 from registry.models import Church
 from scheduling.models import Scheduling, PruningParsing
 from scheduling.models.pruning_models import Pruning
@@ -18,22 +19,32 @@ def do_parse_scheduling(scheduling: Scheduling) -> SchedulingParsingObjects:
         historical_church = Church.history.get(history_id=church_history_id)
         churches.append(historical_church.instance)
 
-    all_pruning_history_ids = []
+    church_by_uuid = {church.uuid: church for church in churches}
+
+    all_pruning_items: list[tuple[int, Church | None]] = []
     for scraping_pruning in scheduling.scraping_prunings.all():
-        all_pruning_history_ids.append(scraping_pruning.pruning_history_id)
+        all_pruning_items.append((scraping_pruning.pruning_history_id, None))
 
     for file_note_pruning in scheduling.file_note_prunings.all():
-        all_pruning_history_ids.append(file_note_pruning.pruning_history_id)
+        all_pruning_items.append((file_note_pruning.pruning_history_id, None))
 
-    for text_note_pruning in scheduling.text_note_prunings.all():
-        all_pruning_history_ids.append(text_note_pruning.pruning_history_id)
+    text_note_prunings = list(scheduling.text_note_prunings.all())
+    church_uuid_by_text_note_history_id = dict(
+        TextNote.history.filter(
+            history_id__in={tnp.text_note_history_id for tnp in text_note_prunings}
+        ).values_list('history_id', 'church_id')
+    )
+    for text_note_pruning in text_note_prunings:
+        church_uuid = church_uuid_by_text_note_history_id[text_note_pruning.text_note_history_id]
+        all_pruning_items.append((text_note_pruning.pruning_history_id,
+                                  church_by_uuid.get(church_uuid)))
 
     pruning_parsing_history_ids = set()
-    for pruning_history_id in all_pruning_history_ids:
+    for pruning_history_id, note_church in all_pruning_items:
         historical_pruning = Pruning.history.get(history_id=pruning_history_id)
         pruning = historical_pruning.instance
 
-        parsing = do_parse_pruning_for_website(pruning, churches)
+        parsing = do_parse_pruning_for_website(pruning, churches, note_church)
         if parsing is None:
             continue
 
