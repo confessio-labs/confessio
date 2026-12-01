@@ -30,7 +30,7 @@ def get_truncated_line(line: str) -> str:
     return f'[{truncated_line}...]'
 
 
-def get_truncated_html(pruning: Pruning) -> str:
+def get_truncated_html(pruning: Pruning, note_church: Church | None = None) -> str:
     extracted_html = str(re.sub(r"\n\s*", "", pruning.extracted_html))
     lines = extracted_html.split('<br>')
 
@@ -46,7 +46,12 @@ def get_truncated_html(pruning: Pruning) -> str:
         truncated_lines.append(lines[index])
         last_index = index
 
-    return '<br>'.join(truncated_lines)
+    truncated_html = '<br>'.join(truncated_lines)
+    if truncated_html and note_church is not None:
+        # the note may not name its church, while the LLM needs it to resolve church_id
+        return f'Église : {note_church.get_desc()}<br>{truncated_html}'
+
+    return truncated_html
 
 
 ##############
@@ -146,8 +151,9 @@ class ParsingPreparation:
     needs_reparse: bool = True
 
 
-def prepare_parsing(pruning: Pruning, churches: list[Church]) -> None | ParsingPreparation:
-    truncated_html = get_truncated_html(pruning)
+def prepare_parsing(pruning: Pruning, churches: list[Church],
+                    note_church: Church | None = None) -> None | ParsingPreparation:
+    truncated_html = get_truncated_html(pruning, note_church)
     truncated_html_hash = hash_string_to_hex(truncated_html) if truncated_html else None
 
     church_desc_by_id = get_church_desc_by_id(churches)
@@ -195,8 +201,9 @@ def prepare_reparsing(parsing: Parsing) -> ParsingPreparation:
 # MAIN #
 ########
 
-def do_parse_pruning_for_website(pruning: Pruning, churches: list[Church]) -> Parsing | None:
-    parsing_preparation = prepare_parsing(pruning, churches)
+def do_parse_pruning_for_website(pruning: Pruning, churches: list[Church],
+                                 note_church: Church | None = None) -> Parsing | None:
+    parsing_preparation = prepare_parsing(pruning, churches, note_church)
     if not parsing_preparation:
         return None
 
