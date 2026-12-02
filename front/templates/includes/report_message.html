@@ -6,7 +6,11 @@
 {% if message.church and request|is_staff %}
     <small class="text-muted">- {{ message.church.name }}</small>
 {% endif %}
+{% if message.content %}
 <div>{{ message.content|urlize|linebreaksbr }}</div>
+{% else %}
+<div class="text-muted fst-italic">Sans commentaire</div>
+{% endif %}
 {% if request|is_staff %}
     <a class="text-muted" href="{{ admin_url }}" target="_blank">
         - Admin <i class="fas fa-up-right-from-square"></i>
