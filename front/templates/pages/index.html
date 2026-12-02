@@ -317,7 +317,7 @@
                 </div>
 
                 {% for thread in report_threads %}
-                    {% if thread.is_file_note or thread.is_text_note or thread.head.content %}
+                    {% if thread.is_file_note or thread.is_text_note or thread.head.content or thread.is_issue and request|is_staff %}
                         <div class="card border-0 mt-4">
                             <div class="card-body">
                                 <strong>
