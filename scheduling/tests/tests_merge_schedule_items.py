@@ -139,6 +139,127 @@ class MergeScheduleItemsTests(unittest.TestCase):
                     'sauf pendant les vacances scolaires, sauf le 25 décembre.',
                 ]
             ),
+            # Consecutive or overlapping exception periods are merged
+            (
+                [
+                    ScheduleItem(
+                        church_id=0,
+                        date_rule=RegularRule(
+                            rule=WeeklyRule(by_weekdays=[Weekday.SATURDAY]),
+                            only_in_periods=[],
+                            not_in_periods=[],
+                            not_on_dates=[],
+                        ),
+                        is_cancellation=False,
+                        start_time_iso8601='10:00:00',
+                        end_time_iso8601='12:00:00',
+                    ),
+                    ScheduleItem(
+                        church_id=0,
+                        date_rule=RegularRule(
+                            rule=WeeklyRule(by_weekdays=[Weekday.SATURDAY]),
+                            only_in_periods=[],
+                            not_in_periods=[CustomPeriod(start=OneOffRule(day=1, month=7),
+                                                         end=OneOffRule(day=31, month=8))],
+                            not_on_dates=[],
+                        ),
+                        is_cancellation=False,
+                        start_time_iso8601='10:00:00',
+                        end_time_iso8601='12:00:00',
+                    ),
+                    ScheduleItem(
+                        church_id=0,
+                        date_rule=RegularRule(
+                            rule=WeeklyRule(by_weekdays=[Weekday.SATURDAY]),
+                            only_in_periods=[],
+                            not_in_periods=[CustomPeriod(start=OneOffRule(day=1, month=7),
+                                                         end=OneOffRule(day=31, month=7)),
+                                            CustomPeriod(start=OneOffRule(day=1, month=8),
+                                                         end=OneOffRule(day=31, month=8))],
+                            not_on_dates=[],
+                        ),
+                        is_cancellation=False,
+                        start_time_iso8601='10:00:00',
+                        end_time_iso8601='12:00:00',
+                    ),
+                ],
+                [
+                    'Toutes les semaines le samedi de 10:00 à 12:00, '
+                    'sauf du 1er juillet au 31 août.',
+                ]
+            ),
+            # Consecutive dated exception periods are merged
+            (
+                [
+                    ScheduleItem(
+                        church_id=0,
+                        date_rule=RegularRule(
+                            rule=WeeklyRule(by_weekdays=[Weekday.SATURDAY]),
+                            only_in_periods=[],
+                            not_in_periods=[CustomPeriod(
+                                start=OneOffRule(year=2026, month=6, day=29),
+                                end=OneOffRule(year=2026, month=7, day=15))],
+                            not_on_dates=[],
+                        ),
+                        is_cancellation=False,
+                        start_time_iso8601='10:00:00',
+                        end_time_iso8601='12:00:00',
+                    ),
+                    ScheduleItem(
+                        church_id=0,
+                        date_rule=RegularRule(
+                            rule=WeeklyRule(by_weekdays=[Weekday.SATURDAY]),
+                            only_in_periods=[],
+                            not_in_periods=[CustomPeriod(
+                                start=OneOffRule(year=2026, month=7, day=16),
+                                end=OneOffRule(year=2026, month=8, day=31))],
+                            not_on_dates=[],
+                        ),
+                        is_cancellation=False,
+                        start_time_iso8601='10:00:00',
+                        end_time_iso8601='12:00:00',
+                    ),
+                ],
+                [
+                    'Toutes les semaines le samedi de 10:00 à 12:00, '
+                    'sauf du lundi 29 juin 2026 au lundi 31 août 2026.',
+                ]
+            ),
+            # Non-contiguous exception periods are kept apart
+            (
+                [
+                    ScheduleItem(
+                        church_id=0,
+                        date_rule=RegularRule(
+                            rule=WeeklyRule(by_weekdays=[Weekday.SATURDAY]),
+                            only_in_periods=[],
+                            not_in_periods=[CustomPeriod(start=OneOffRule(day=1, month=7),
+                                                         end=OneOffRule(day=15, month=7))],
+                            not_on_dates=[],
+                        ),
+                        is_cancellation=False,
+                        start_time_iso8601='10:00:00',
+                        end_time_iso8601='12:00:00',
+                    ),
+                    ScheduleItem(
+                        church_id=0,
+                        date_rule=RegularRule(
+                            rule=WeeklyRule(by_weekdays=[Weekday.SATURDAY]),
+                            only_in_periods=[],
+                            not_in_periods=[CustomPeriod(start=OneOffRule(day=1, month=8),
+                                                         end=OneOffRule(day=31, month=8))],
+                            not_on_dates=[],
+                        ),
+                        is_cancellation=False,
+                        start_time_iso8601='10:00:00',
+                        end_time_iso8601='12:00:00',
+                    ),
+                ],
+                [
+                    'Toutes les semaines le samedi de 10:00 à 12:00, '
+                    'sauf du 1er juillet au 15 juillet et du 1er août au 31 août.',
+                ]
+            ),
             # Year-round with exception still wins over only_in_periods
             (
                 [

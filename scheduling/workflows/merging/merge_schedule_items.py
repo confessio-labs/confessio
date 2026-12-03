@@ -1,3 +1,4 @@
+from datetime import date, timedelta
 from typing import Callable
 
 from scheduling.public_model import SourcedScheduleItem
@@ -128,6 +129,59 @@ def get_base_explanation(item: ScheduleItem) -> str:
     ))
 
 
+def get_mergeable_interval(period: CustomPeriod) -> tuple[bool, date, date] | None:
+    start, end = period.start, period.end
+    if start.liturgical_day or end.liturgical_day \
+            or not start.is_valid_date() or not end.is_valid_date():
+        return None
+
+    if start.year is None and end.year is None:
+        # get_date guesses the year from the weekday, so the interval is not fixed
+        if start.weekday is not None or end.weekday is not None:
+            return None
+        start_date = date(2000, start.month, start.day)  # 2000 is a leap year
+        end_date = date(2000, end.month, end.day)
+    elif start.year is not None and end.year is not None:
+        start_date = date(start.year, start.month, start.day)
+        end_date = date(end.year, end.month, end.day)
+    else:
+        return None
+
+    # A yearless period spanning new year cannot be compared on a single year
+    if start_date > end_date:
+        return None
+
+    return start.year is None, start_date, end_date
+
+
+def merge_consecutive_custom_periods(periods: list[PeriodEnum | CustomPeriod]
+                                     ) -> list[PeriodEnum | CustomPeriod]:
+    results = []
+    intervals_by_is_yearless = {}
+    for period in periods:
+        interval = get_mergeable_interval(period) if isinstance(period, CustomPeriod) else None
+        if interval is None:
+            results.append(period)
+            continue
+
+        is_yearless, start_date, end_date = interval
+        intervals_by_is_yearless.setdefault(is_yearless, []).append((start_date, end_date, period))
+
+    for intervals in intervals_by_is_yearless.values():
+        intervals.sort(key=lambda interval: (interval[0], interval[1]))
+        _, current_end_date, current_period = intervals[0]
+        for start_date, end_date, period in intervals[1:]:
+            if start_date > current_end_date + timedelta(days=1):
+                results.append(current_period)
+                current_end_date, current_period = end_date, period
+            elif end_date > current_end_date:
+                current_end_date = end_date
+                current_period = CustomPeriod(start=current_period.start, end=period.end)
+        results.append(current_period)
+
+    return sort_periods(results)
+
+
 def merge_exceptions(schedules_group: list[SourcedScheduleItem]) -> SourcedScheduleItem:
     if len(schedules_group) == 1:
         return schedules_group[0]
@@ -141,7 +195,7 @@ def merge_exceptions(schedules_group: list[SourcedScheduleItem]) -> SourcedSched
         update={
             'date_rule': first_item.date_rule.model_copy(
                 update={
-                    'not_in_periods': sort_periods(list(not_in_periods)),
+                    'not_in_periods': merge_consecutive_custom_periods(list(not_in_periods)),
                     'not_on_dates': list(sorted(not_on_dates)),
                 }
             )
