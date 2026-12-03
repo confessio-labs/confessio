@@ -11,7 +11,7 @@ from scheduling.services.parsing.parsing_service import get_existing_parsing
 from scheduling.services.parsing.church_desc_service import get_church_desc_by_id
 from scheduling.services.scheduling.scheduling_service import get_websites_of_parsing
 from scheduling.utils.hash_utils import hash_string_to_hex
-from scheduling.utils.html_utils import stringify_html
+from scheduling.utils.html_utils import stringify_html, compact_html_line
 from scheduling.workflows.parsing.llm_client import LLMClientInterface
 from scheduling.workflows.parsing.parse_with_llm import parse_with_llm, get_prompt_template, \
     get_llm_client
@@ -30,7 +30,7 @@ def get_truncated_line(line: str) -> str:
     return f'[{truncated_line}...]'
 
 
-def get_truncated_html(pruning: Pruning, note_church: Church | None = None) -> str:
+def get_truncated_lines(pruning: Pruning) -> list[str]:
     extracted_html = str(re.sub(r"\n\s*", "", pruning.extracted_html))
     lines = extracted_html.split('<br>')
 
@@ -46,10 +46,26 @@ def get_truncated_html(pruning: Pruning, note_church: Church | None = None) -> s
         truncated_lines.append(lines[index])
         last_index = index
 
+    return truncated_lines
+
+
+def join_truncated_lines(truncated_lines: list[str], note_church: Church | None) -> str:
     truncated_html = '<br>'.join(truncated_lines)
     if truncated_html and note_church is not None:
         # the note may not name its church, while the LLM needs it to resolve church_id
         return f'Église : {note_church.get_desc()}<br>{truncated_html}'
+
+    return truncated_html
+
+
+def get_truncated_html(pruning: Pruning, note_church: Church | None = None) -> str:
+    truncated_lines = get_truncated_lines(pruning)
+    truncated_html = join_truncated_lines(truncated_lines, note_church)
+    if len(truncated_html) > MAX_LENGTH_FOR_PARSING:
+        # Calendar markup can outweigh its text several times over. Compacting only here keeps
+        # the hash, hence the parsing and its moderation, of every pruning under the limit.
+        compacted_lines = [compact_html_line(line) for line in truncated_lines]
+        truncated_html = join_truncated_lines(compacted_lines, note_church)
 
     return truncated_html
 
