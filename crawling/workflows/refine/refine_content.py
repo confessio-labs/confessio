@@ -131,9 +131,32 @@ def rec_prettify(element: BeautifulSoup):
     return prettified_html
 
 
+TABLE_TAGS = ['table', 'thead', 'tbody', 'tfoot', 'tr']
+TABLE_STRUCTURE_TAGS = TABLE_TAGS + ['th', 'td', 'ul', 'ol', 'li', 'a', 'br']
+
+
+def compact_table(soup: BeautifulSoup):
+    for tag in soup.find_all(True):
+        if tag.name not in TABLE_STRUCTURE_TAGS:
+            # same spacing as spans flattened with get_text(' ') in build_text
+            tag.insert_before(' ')
+            tag.insert_after(' ')
+            tag.unwrap()
+    soup.smooth()
+
+    for text in soup.find_all(string=True):
+        if type(text) is NavigableString:
+            text.replace_with(re.sub(r'\s+', ' ', text))
+
+
 def refine_table_or_calendar(soup: BeautifulSoup):
     clear_table_formatting(soup)
     clean_tag(soup)
+    # Calendar widgets repeat each event in tooltips: their markup can be several times their
+    # text, too long for the parsing LLM while the text alone passes line_is_suitable.
+    # Only tables are compacted: a calendar made of divs would lose its structure.
+    if soup.name in TABLE_TAGS and not is_below_byte_limit(str(soup)):
+        compact_table(soup)
     return rec_prettify(soup)
 
 
