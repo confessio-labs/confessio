@@ -334,26 +334,16 @@
          <table>
           <tr>
            <td>
-            <div>
-             <table>
-              <tr>
-               <td>
-                <p>
-                 <span>
-                  vendredi 23 mai
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  <a>
-                   Saint Didier
-                  </a>
-                 </span>
-                </p>
-               </td>
-              </tr>
-             </table>
-            </div>
+            <table>
+             <tr>
+              <td>
+               vendredi 23 mai
+               <a>
+                Saint Didier
+               </a>
+              </td>
+             </tr>
+            </table>
            </td>
           </tr>
          </table>
@@ -376,99 +366,66 @@
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                19:30 - 21:30
-                Rencontre des élèves de 4e et 3e
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Salle paroissiale de Luynes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            19:30 - 21:30 Rencontre des élèves de 4e et 3e
+            <br/>
+            <br/>
+            (Salle paroissiale de Luynes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                19:00 - 21:00
-                Réunion des Mariés de l'année
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            19:00 - 21:00 Réunion des Mariés de l'année
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                09:30 - 11:30
-                Décoration florale dans l'église
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            09:30 - 11:30 Décoration florale dans l'église
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
@@ -491,28 +448,18 @@
          <table>
           <tr>
            <td>
-            <div>
-             <table>
-              <tr>
-               <td>
-                <p>
-                 <span>
-                  samedi 24 mai
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  <a>
-                   Notre-Dame de Sheshan
-                   <br/>
-                   Saints Donatien et Rogatien
-                  </a>
-                 </span>
-                </p>
-               </td>
-              </tr>
-             </table>
-            </div>
+            <table>
+             <tr>
+              <td>
+               samedi 24 mai
+               <a>
+                Notre-Dame de Sheshan
+                <br/>
+                Saints Donatien et Rogatien
+               </a>
+              </td>
+             </tr>
+            </table>
            </td>
           </tr>
          </table>
@@ -535,99 +482,66 @@
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                09:00 - 17:00
-                Pélerinage provincial de CHARTRES
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Hors paroisse BJMM)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            09:00 - 17:00 Pélerinage provincial de CHARTRES
+            <br/>
+            <br/>
+            (Hors paroisse BJMM)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                10:00 - 12:00
-                Réunion des élèves de 6e et 5e
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Salle paroissiale de Luynes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            10:00 - 12:00 Réunion des élèves de 6e et 5e
+            <br/>
+            <br/>
+            (Salle paroissiale de Luynes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                18:30 - 19:30
-                Messe anticipée
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Pernay)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            18:30 - 19:30 Messe anticipée
+            <br/>
+            <br/>
+            (Pernay)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
@@ -650,33 +564,18 @@
          <table>
           <tr>
            <td>
-            <div>
-             <table>
-              <tr>
-               <td>
-                <p>
-                 <span>
-                  dimanche 25 mai
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  6ème Dimanche de Pâques (semaine II du Psautier)
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  <a>
-                   Sainte Madeleine-Sophie Barat
-                   <br/>
-                   Sainte Nadège
-                  </a>
-                 </span>
-                </p>
-               </td>
-              </tr>
-             </table>
-            </div>
+            <table>
+             <tr>
+              <td>
+               dimanche 25 mai 6ème Dimanche de Pâques (semaine II du Psautier)
+               <a>
+                Sainte Madeleine-Sophie Barat
+                <br/>
+                Sainte Nadège
+               </a>
+              </td>
+             </tr>
+            </table>
            </td>
           </tr>
          </table>
@@ -699,66 +598,44 @@
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                11:30 - 12:30
-                Baptêmes
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            11:30 - 12:30 Baptêmes
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                10:30 - 11:30
-                Messe
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            10:30 - 11:30 Messe
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
@@ -781,41 +658,16 @@
          <table>
           <tr>
            <td>
-            <div>
-             <table>
-              <tr>
-               <td>
-                <p>
-                 <span>
-                  lundi 26 mai
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  lundi, 6ème Semaine du Temps Pascal
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  S. Philippe Néri, prêtre
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  Mémoire
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  <a>
-                   Saint Philippe Neri
-                  </a>
-                 </span>
-                </p>
-               </td>
-              </tr>
-             </table>
-            </div>
+            <table>
+             <tr>
+              <td>
+               lundi 26 mai lundi, 6ème Semaine du Temps Pascal S. Philippe Néri, prêtre Mémoire
+               <a>
+                Saint Philippe Neri
+               </a>
+              </td>
+             </tr>
+            </table>
            </td>
           </tr>
          </table>
@@ -838,33 +690,22 @@
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                09:00 - 11:00
-                Ménage dans l'église
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            09:00 - 11:00 Ménage dans l'église
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
@@ -887,36 +728,16 @@
          <table>
           <tr>
            <td>
-            <div>
-             <table>
-              <tr>
-               <td>
-                <p>
-                 <span>
-                  mardi 27 mai
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  S. Augustin de Cantorbéry, prêtre
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  Mémoire facultative
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  <a>
-                   Saint Augustin de Cantorbéry
-                  </a>
-                 </span>
-                </p>
-               </td>
-              </tr>
-             </table>
-            </div>
+            <table>
+             <tr>
+              <td>
+               mardi 27 mai S. Augustin de Cantorbéry, prêtre Mémoire facultative
+               <a>
+                Saint Augustin de Cantorbéry
+               </a>
+              </td>
+             </tr>
+            </table>
            </td>
           </tr>
          </table>
@@ -939,198 +760,132 @@
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                09:00 - 09:30
-                Messe
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Luynes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            09:00 - 09:30 Messe
+            <br/>
+            <br/>
+            (Luynes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                16:50 - 17:15
-                Prière des enfants
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Luynes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            16:50 - 17:15 Prière des enfants
+            <br/>
+            <br/>
+            (Luynes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                09:30 - 10:00
-                Adoration - Confessions
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Luynes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            09:30 - 10:00 Adoration - Confessions
+            <br/>
+            <br/>
+            (Luynes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                10:00 - 11:00
-                Sépulture - Brigitte LELU
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (St Etienne de Chigny Pont de Bresme)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            10:00 - 11:00 Sépulture - Brigitte LELU
+            <br/>
+            <br/>
+            (St Etienne de Chigny Pont de Bresme)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                08:30 - 09:00
-                Chapelet
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Luynes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            08:30 - 09:00 Chapelet
+            <br/>
+            <br/>
+            (Luynes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                19:00 - 22:00
-                Diner ALPHA
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            19:00 - 22:00 Diner ALPHA
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
@@ -1153,26 +908,16 @@
          <table>
           <tr>
            <td>
-            <div>
-             <table>
-              <tr>
-               <td>
-                <p>
-                 <span>
-                  mercredi 28 mai
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  <a>
-                   Saint Germain de Paris
-                  </a>
-                 </span>
-                </p>
-               </td>
-              </tr>
-             </table>
-            </div>
+            <table>
+             <tr>
+              <td>
+               mercredi 28 mai
+               <a>
+                Saint Germain de Paris
+               </a>
+              </td>
+             </tr>
+            </table>
            </td>
           </tr>
          </table>
@@ -1195,66 +940,44 @@
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                16:30 - 17:30
-                Messe au Clos du Mûrier
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            16:30 - 17:30 Messe au Clos du Mûrier
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                17:00 - 17:30
-                La France prie
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            17:00 - 17:30 La France prie
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
@@ -1277,38 +1000,18 @@
          <table>
           <tr>
            <td>
-            <div>
-             <table>
-              <tr>
-               <td>
-                <p>
-                 <span>
-                  jeudi 29 mai
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  Ascension
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  Solennité du Seigneur
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  <a>
-                   Sainte Ursule Ledochowska
-                   <br/>
-                   Saint Paul VI
-                  </a>
-                 </span>
-                </p>
-               </td>
-              </tr>
-             </table>
-            </div>
+            <table>
+             <tr>
+              <td>
+               jeudi 29 mai Ascension Solennité du Seigneur
+               <a>
+                Sainte Ursule Ledochowska
+                <br/>
+                Saint Paul VI
+               </a>
+              </td>
+             </tr>
+            </table>
            </td>
           </tr>
          </table>
@@ -1331,99 +1034,66 @@
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                10:30 - 11:30
-                Messe
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            10:30 - 11:30 Messe
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                19:00 - 20:30
-                Prière à Saint Michel Archange
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            19:00 - 20:30 Prière à Saint Michel Archange
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                11:30 - 12:00
-                Baptême de Victor GEORGET
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            11:30 - 12:00 Baptême de Victor GEORGET
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
@@ -1446,36 +1116,16 @@
          <table>
           <tr>
            <td>
-            <div>
-             <table>
-              <tr>
-               <td>
-                <p>
-                 <span>
-                  vendredi 30 mai
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  Ste Jeanne d’Arc, vierge, patronne secondaire de la France
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  Mémoire
-                 </span>
-                </p>
-                <p>
-                 <span>
-                  <a>
-                   Sainte Jeanne d’Arc
-                  </a>
-                 </span>
-                </p>
-               </td>
-              </tr>
-             </table>
-            </div>
+            <table>
+             <tr>
+              <td>
+               vendredi 30 mai Ste Jeanne d’Arc, vierge, patronne secondaire de la France Mémoire
+               <a>
+                Sainte Jeanne d’Arc
+               </a>
+              </td>
+             </tr>
+            </table>
            </td>
           </tr>
          </table>
@@ -1498,33 +1148,22 @@
    <table>
     <tr>
      <td>
-      <div>
-       <table>
-        <tr>
-         <td>
-          <div>
-           <table>
-            <tr>
-             <td>
-              <p>
-               <span>
-                09:30 - 11:30
-                Décoration florale dans l'église
-               </span>
-               <br/>
-               <span>
-                <br/>
-                (Fondettes)
-               </span>
-              </p>
-             </td>
-            </tr>
-           </table>
-          </div>
-         </td>
-        </tr>
-       </table>
-      </div>
+      <table>
+       <tr>
+        <td>
+         <table>
+          <tr>
+           <td>
+            09:30 - 11:30 Décoration florale dans l'église
+            <br/>
+            <br/>
+            (Fondettes)
+           </td>
+          </tr>
+         </table>
+        </td>
+       </tr>
+      </table>
      </td>
     </tr>
    </table>
