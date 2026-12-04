@@ -1,5 +1,10 @@
-def is_below_byte_limit(s, byte_limit=2704):
-    return len(s.encode('utf-8')) < byte_limit
+# A btree index row is at most 2704 bytes, including its 8-byte header and the text's 4-byte
+# length header: Sentence.line is unique-indexed.
+MAX_INDEXED_TEXT_BYTES = 2704 - 8 - 4
+
+
+def is_below_byte_limit(s, byte_limit=MAX_INDEXED_TEXT_BYTES):
+    return len(s.encode('utf-8')) <= byte_limit
 
 
 def remove_unsafe_chars(text: str) -> str:

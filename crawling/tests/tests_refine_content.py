@@ -27,6 +27,7 @@ class TestExtractLinks(unittest.TestCase):
             'st-roch',
             'cannes',
             'saint-charles',
+            'barroux',
         ]
 
     def test_refine_content(self):
