@@ -1,7 +1,8 @@
 from core.utils.log_utils import info
 from fetching.models import OClocherOrganization
 from fetching.models.oclocher_moderation_models import OClocherOrganizationModeration
-from fetching.services.oclocher_moderations_service import add_organization_moderation
+from fetching.services.oclocher_moderations_service import add_organization_moderation, \
+    remove_organization_moderations
 from registry.models import Website
 
 
@@ -30,12 +31,14 @@ def add_oclocher_organization_for_website(website: Website, organization_ids: se
     if organization_with_this_id.website == website:
         info(f"Oclocher organization ID for website {website} "
              f"remains unchanged: {organization_id}")
+        remove_organization_moderations(website)
         return
 
     if not organization_with_this_id.website:
         info(f"Setting oclocher organization ID {organization_id} for website {website}")
         organization_with_this_id.website = website
         organization_with_this_id.save()
+        remove_organization_moderations(website)
         return
 
     info(f"Oclocher organization ID {organization_id} for website {website} "
@@ -67,3 +70,4 @@ def handle_website_widgets(website: Website, widget_organization_ids: set[str]):
         return
 
     remove_oclocher_organization_for_website(website)
+    remove_organization_moderations(website)
