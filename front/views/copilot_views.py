@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db.models import Max
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -12,6 +12,8 @@ from django.views.decorators.http import require_POST
 from core.services.background_task_service import TaskStatus, get_task_run_state
 from front.models import CopilotDiscussion, CopilotDiscussionItem
 from front.services.copilot.items import add_item
+from front.services.copilot.moderation_prompt import (get_discussion_moderation, get_moderation,
+                                                      link_discussion, render_moderation_prompt)
 from front.tasks import worker_resume_copilot_turn, worker_run_copilot_turn
 
 Status = CopilotDiscussion.Status
@@ -92,6 +94,23 @@ def copilot(request, discussion_uuid=None):
         'discussions': _recent_discussions(),
         'discussion': discussion,
         'items': items,
+        'moderation': get_discussion_moderation(discussion) if discussion else None,
+    })
+
+
+@login_required
+@permission_required("scheduling.change_sentence")
+def copilot_moderation(request, resource, moderation_uuid):
+    moderation = get_moderation(resource, moderation_uuid)
+    if moderation.copilot_discussion_id is not None:
+        return redirect('copilot_view', discussion_uuid=moderation.copilot_discussion_id)
+    # Only pre-filled: the discussion is created, and linked, when the admin sends it.
+    return render(request, 'pages/copilot.html', {
+        'discussions': _recent_discussions(),
+        'discussion': None,
+        'items': [],
+        'moderation': moderation,
+        'prefill_text': render_moderation_prompt(moderation),
     })
 
 
@@ -102,8 +121,13 @@ def copilot_new(request):
     text = (request.POST.get('text') or '').strip()
     if not text:
         return JsonResponse({'error': 'empty'}, status=400)
+    moderation_resource = request.POST.get('moderation_resource')
+    moderation = (get_moderation(moderation_resource, request.POST.get('moderation_uuid'))
+                  if moderation_resource else None)
     discussion = CopilotDiscussion.objects.create(
         user=request.user, title=text[:80], status=Status.RUNNING)
+    if moderation is not None:
+        link_discussion(moderation, discussion)
     add_item(discussion, ItemType.USER_MESSAGE, text=text)
     worker_run_copilot_turn(str(discussion.uuid), text)
     return JsonResponse({'redirect': reverse('copilot_view', args=[discussion.uuid])})

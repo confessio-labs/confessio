@@ -1,8 +1,8 @@
 """The admin copilot PydanticAI agent: model factory, system prompt, and the tool set.
 
 Autonomous tools (read-only SQL, visit URL, Google / Google Maps, parsing reads) execute inline
-and record an AUTONOMOUS_TOOL_CALL item as they run. Proposed tools (registry CRUD, recrawl, assign
-website, parsing schedules, report bug) are `requires_approval=True`: on the first turn they
+and record an AUTONOMOUS_TOOL_CALL item as they run. Proposed tools (registry CRUD, recrawl,
+parsing schedules, report bug) are `requires_approval=True`: on the first turn they
 surface as DeferredToolRequests and the runner records a PROPOSED_TOOL_CALL item; their body only
 runs after the admin approves.
 
@@ -60,8 +60,6 @@ qui a posé la question, en commençant impérativement par : \
 Règles :
 - Le SQL est STRICTEMENT en lecture seule (SELECT/WITH). Le schéma de la base t'est fourni \
 ci-dessous ; utilise les vrais noms de tables/colonnes. Les clés primaires sont des UUID.
-- Quand tu as identifié le Website concerné, propose `assign_website` pour le rattacher à la \
-discussion.
 - Créer une église (`add_church`) exige une position : récupère latitude/longitude via \
 `google_maps_search` avant de proposer l'action.
 - Les requêtes HTTP (visite de site) peuvent échouer (timeout, 4xx, 5xx) : adapte-toi, n'insiste \
@@ -196,14 +194,6 @@ def _record_proposed(discussion_uuid: str, tool_call_id: str, logic, *logic_args
     discussion = CopilotDiscussion.objects.get(uuid=discussion_uuid)
     record_proposed_execution(discussion, tool_call_id, result, failed=failed)
     return result
-
-
-@agent.tool(requires_approval=True)
-async def assign_website(ctx: RunContext[CopilotDeps], website_uuid: str) -> dict:
-    """Attach a Website to this discussion (the identified parish)."""
-    return await sync_to_async(_record_proposed)(
-        ctx.deps.discussion_uuid, ctx.tool_call_id,
-        tools.do_assign_website, ctx.deps.discussion_uuid, website_uuid)
 
 
 @agent.tool(requires_approval=True)

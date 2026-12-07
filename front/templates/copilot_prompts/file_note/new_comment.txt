@@ -1,0 +1,10 @@
+{% autoescape off %}{% with note=moderation.file_note %}Nouveau commentaire sur un document déposé pour {{ note.website.name }}
+
+Un visiteur avait déposé le {{ note.created_at|date:"d/m/Y" }} le document « {{ note.name }} » ({{ note.mime_type }}) (file_note {{ note.uuid }}).
+{% include 'copilot_prompts/_website.txt' with website=note.website church=note.church %}
+{% if note.caption %}Sa légende :
+« {{ note.caption }} »
+
+{% endif %}{% include 'copilot_prompts/_comments.txt' with comments=note.comments.all|dictsort:"created_at" %}
+Le dernier commentaire vient d'arriver. Signale-t-il une erreur dans ce document ou dans les horaires publiés ? Si oui, enquête et propose les corrections ; sinon, dis-le simplement.
+{% endwith %}{% endautoescape %}

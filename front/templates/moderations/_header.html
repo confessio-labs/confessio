@@ -23,3 +23,9 @@
         <a class="btn btn-info" role="button" href="{{ next_url }}">Next</a>
     </div>
 {% endif %}
+<div class="d-inline-block">
+    <a class="btn btn-purple" role="button" target="_blank"
+       href="{% url 'copilot_moderation' moderation.resource moderation.uuid %}">
+        Open in copilot <i class="fas fa-up-right-from-square"></i>
+    </a>
+</div>

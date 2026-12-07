@@ -13,8 +13,6 @@ class CopilotDiscussion(TimeStampMixin):
     user = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True,
                              related_name='copilot_discussions')
     title = models.CharField(max_length=255, blank=True)
-    website = models.ForeignKey('registry.Website', on_delete=models.SET_NULL, null=True,
-                                blank=True, related_name='copilot_discussions')
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.IDLE)
     # Write-through cache of the native PydanticAI message history (ModelMessagesTypeAdapter),
     # refreshed on every finalize. A new turn's context is rebuilt from the CopilotDiscussionItem

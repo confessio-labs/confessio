@@ -26,7 +26,6 @@ TOOL_LABELS = {
     'google_search': 'Recherche Google',
     'google_maps_search': 'Recherche Google Maps',
     # Tools proposés (mutation, soumis à validation)
-    'assign_website': 'Rattacher cette discussion à une paroisse',
     'add_church': 'Créer une église',
     'update_church': 'Modifier une église',
     'delete_church': 'Supprimer une église',

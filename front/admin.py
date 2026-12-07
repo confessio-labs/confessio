@@ -37,7 +37,7 @@ class ApprovalAdmin(ModelAdmin):
 
 @admin.register(CopilotDiscussion)
 class CopilotDiscussionAdmin(ModelAdmin):
-    list_display = ['__str__', 'user', 'website', 'status', 'updated_at']
+    list_display = ['__str__', 'user', 'status', 'updated_at']
     list_filter = ['status']
 
 

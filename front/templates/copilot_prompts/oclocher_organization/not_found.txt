@@ -1,0 +1,6 @@
+{% autoescape off %}{% with website=moderation.website %}Organisation OClocher inconnue sur {{ website.name }}
+
+Les pages du site {{ website.name }} (website {{ website.uuid }}, {{ website.home_url }}) affichent un widget OClocher dont l'organisation n'existe pas chez nous : on n'a rien rattaché au site.
+{% include 'copilot_prompts/_oclocher_widget.txt' %}
+Retrouve ce widget sur le site et son organization_id. Est-ce un widget obsolète, une organisation récente que l'API OClocher ne nous a pas encore renvoyée, ou une erreur d'extraction ? Si c'est un bug, signale-le.
+{% endwith %}{% endautoescape %}

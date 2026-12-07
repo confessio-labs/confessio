@@ -24,6 +24,8 @@ class ModerationMixin(TimeStampMixin):
 
     status = models.CharField(max_length=12, choices=ModerationStatus)
     comment = models.TextField(null=True, default=None, blank=True)
+    copilot_discussion = models.ForeignKey('front.CopilotDiscussion', on_delete=models.SET_NULL,
+                                           null=True, blank=True, related_name='+')
 
     @property
     @abstractmethod

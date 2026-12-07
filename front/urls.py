@@ -57,6 +57,8 @@ urlpatterns = [
     # copilot (admin)
     path('copilot', views.copilot, name='copilot'),
     path('copilot/new', views.copilot_new, name='copilot_new'),
+    path('copilot/moderation/<str:resource>/<uuid:moderation_uuid>', views.copilot_moderation,
+         name='copilot_moderation'),
     path('copilot/<uuid:discussion_uuid>', views.copilot, name='copilot_view'),
     path('copilot/<uuid:discussion_uuid>/message', views.copilot_message, name='copilot_message'),
     path('copilot/<uuid:discussion_uuid>/approve', views.copilot_approve, name='copilot_approve'),

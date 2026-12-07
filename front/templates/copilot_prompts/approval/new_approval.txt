@@ -1,0 +1,12 @@
+{% autoescape off %}{% with approval=moderation.approval %}Horaires confirmés pour {{ approval.website.name }}
+
+Un visiteur a indiqué le {{ approval.created_at|date:"d/m/Y" }} que les horaires publiés sont corrects (approval {{ approval.uuid }}).
+{% include 'copilot_prompts/_website.txt' with website=approval.website church=approval.church %}
+{% if approval.content %}Son message :
+« {{ approval.content }} »
+
+{% include 'copilot_prompts/_contact.txt' with report=approval %}
+Ce message précise-t-il ou contredit-il les horaires publiés ? Vérifie, et propose les corrections si besoin.{% else %}Il n'a pas laissé de message.
+
+Vérifie que les horaires publiés pour cette paroisse sont bien cohérents avec son site.{% endif %}
+{% endwith %}{% endautoescape %}

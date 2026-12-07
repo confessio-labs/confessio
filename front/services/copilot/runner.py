@@ -107,7 +107,7 @@ def _finalize(discussion: CopilotDiscussion, result) -> None:
                 tool_name=call.tool_name,
                 tool_args=args,
                 # Snapshot NOW: once approved and executed the DB holds the new value.
-                tool_args_before=snapshot_before_values(discussion, call.tool_name, args),
+                tool_args_before=snapshot_before_values(call.tool_name, args),
                 tool_call_id=call.tool_call_id,
                 approval_status=ApprovalStatus.PENDING,
             )

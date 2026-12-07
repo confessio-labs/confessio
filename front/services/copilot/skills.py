@@ -21,7 +21,7 @@ Les horaires extraits d'une page vivent dans un Parsing : `llm_json` (sortie du 
 et `human_json` (validé par un humain, qui prime sur `llm_json`).
 
 Enquêter :
-- Enchaînement : identifie le Website (et propose `assign_website`), puis `get_website_parsings` \
+- Enchaînement : identifie le Website, puis `get_website_parsings` \
 pour lister ses parsings, puis `get_parsing` pour lire l'extrait HTML source et les églises. \
 N'utilise pas `run_sql` pour ça : il tronque les cellules à 2000 caractères, donc le HTML \
 reviendrait coupé.

@@ -1,0 +1,6 @@
+{% autoescape off %}{% with website=moderation.website organization=moderation.oclocher_organization %}Widget OClocher partagé sur {{ website.name }}
+
+Le site {{ website.name }} (website {{ website.uuid }}, {{ website.home_url }}) affiche le widget de l'organisation OClocher {{ organization.organization_id|default:"(supprimée depuis)" }}{% if organization.website %}, déjà rattachée à un autre site : {{ organization.website.name }} (website {{ organization.website.uuid }}, {{ organization.website.home_url }}){% elif organization %}, qui n'est plus rattachée à aucun site{% endif %}. Une organisation OClocher ne se rattache qu'à un seul site : on n'a rien changé.
+{% include 'copilot_prompts/_oclocher_widget.txt' %}
+Ces deux sites sont-ils ceux d'une même paroisse (un doublon à fusionner) ? Le widget est-il celui d'une paroisse voisine ou du diocèse ? L'organisation a-t-elle changé de site ? Dis-moi quel site doit garder cette organisation.
+{% endwith %}{% endautoescape %}

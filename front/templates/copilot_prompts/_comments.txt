@@ -1,0 +1,3 @@
+{% autoescape off %}{% if comments %}Commentaires, du plus ancien au plus récent :
+{% for comment in comments %}- {{ comment.created_at|date:"d/m/Y" }} : « {{ comment.content }} »
+{% endfor %}{% endif %}{% endautoescape %}

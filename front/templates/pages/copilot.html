@@ -1,5 +1,6 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
+{% load custom_tags %}
 
 {% block stylesheets %}
     <link type="text/css" rel="stylesheet" href="{% static 'css/parsing.css' %}">
@@ -21,6 +22,9 @@
          data-url-message="{% url 'copilot_message' discussion.uuid %}"
          data-url-approve="{% url 'copilot_approve' discussion.uuid %}"
          data-url-items="{% url 'copilot_items' discussion.uuid %}"
+         {% elif moderation %}
+         data-moderation-resource="{{ moderation.resource }}"
+         data-moderation-uuid="{{ moderation.uuid }}"
          {% endif %}>
 
       <!-- Sidebar: past discussions -->
@@ -59,6 +63,16 @@
           </p>
         {% endif %}
 
+        {% if moderation %}
+          <p class="copilot-moderation text-muted small mb-2">
+            <i class="fas fa-flag"></i>
+            Modération :
+            <a href="{{ moderation|get_url }}" target="_blank">
+              {{ moderation.resource }} · {{ moderation.get_category_display }}
+            </a>
+          </p>
+        {% endif %}
+
         <div id="copilot-error" class="alert alert-danger {% if not discussion or not discussion.error_message %}d-none{% endif %}">
           {{ discussion.error_message }}
         </div>
@@ -68,7 +82,11 @@
             {% include 'partials/copilot_items.html' with items=items %}
           {% else %}
             <div class="copilot-empty text-center text-muted">
-              <p class="mt-5">Décris un problème (paroisse, église, horaires, crawl…) pour démarrer.</p>
+              {% if prefill_text %}
+                <p class="mt-5">Relis et complète le message pré-rempli, puis envoie-le.</p>
+              {% else %}
+                <p class="mt-5">Décris un problème (paroisse, église, horaires, crawl…) pour démarrer.</p>
+              {% endif %}
             </div>
           {% endif %}
         </div>
@@ -80,8 +98,9 @@
 
         <form id="copilot-form" class="copilot-input">
           {% csrf_token %}
-          <textarea id="copilot-text" class="form-control" rows="2"
-                    placeholder="Écris ton message…"></textarea>
+          <textarea id="copilot-text" class="form-control"
+                    rows="{% if prefill_text %}12{% else %}2{% endif %}"
+                    placeholder="Écris ton message…">{{ prefill_text|default:'' }}</textarea>
           <button type="submit" id="copilot-send" class="btn btn-primary">Envoyer</button>
         </form>
       </div>
@@ -95,5 +114,5 @@
 {% block javascripts %}
     {% include 'includes/scripts.html' %}
     <script src="{% static 'js/base.js' %}"></script>
-    <script src="{% static 'js/copilot1.js' %}"></script>
+    <script src="{% static 'js/copilot2.js' %}"></script>
 {% endblock javascripts %}

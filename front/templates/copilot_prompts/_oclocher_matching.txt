@@ -1,0 +1,14 @@
+{% autoescape off %}Églises Confessio (id : description) :
+{% for church_id, desc in matching.church_desc_by_id.items %}- {{ church_id }} : {{ desc }}
+{% endfor %}
+Lieux OClocher (id : description) :
+{% for location_id, desc in matching.location_desc_by_id.items %}- {{ location_id }} : {{ desc }}
+{% endfor %}{% if matching.llm_matrix %}
+Correspondance du LLM (lieu → église) :
+{% for mapping in matching.llm_matrix.mappings %}- {{ mapping.location_id }} → {% if mapping.church_id is None %}aucune{% else %}{{ mapping.church_id }}{% endif %}
+{% endfor %}{% endif %}{% if matching.human_matrix %}
+Correspondance corrigée par un humain, qui prime sur celle du LLM (lieu → église) :
+{% for mapping in matching.human_matrix.mappings %}- {{ mapping.location_id }} → {% if mapping.church_id is None %}aucune{% else %}{{ mapping.church_id }}{% endif %}
+{% endfor %}{% endif %}
+Une correspondance se corrige dans le champ human_matrix de l'OClocherMatching (admin), au format {"mappings": [{"location_id": 0, "church_id": 1}, ...]}, church_id null pour aucune église.
+{% endautoescape %}

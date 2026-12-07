@@ -1,0 +1,2 @@
+{% autoescape off %}Un widget OClocher est une iframe `widget.oclocher.app/organization/<organization_id>/` ; les organisations connues, récupérées depuis l'API OClocher, sont dans fetching_oclocherorganization.
+{% endautoescape %}
