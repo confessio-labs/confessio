@@ -24,6 +24,20 @@ def add_organization_moderation(website: Website,
         moderation.oclocher_organization = oclocher_organization
         moderation.save()
 
+    remove_organization_moderations(website, except_category=category)
+
+
+def remove_organization_moderations(
+        website: Website,
+        except_category: OClocherOrganizationModeration.Category | None = None,
+):
+    # The last crawl is the source of truth, so moderations it no longer reproduces are stale
+    moderations = OClocherOrganizationModeration.objects.filter(website=website)\
+        .exclude(status=ModerationStatus.VALIDATED)
+    if except_category is not None:
+        moderations = moderations.exclude(category=except_category)
+    moderations.delete()
+
 
 def notify_if_relevant(moderation: OClocherMatchingModeration,):
     if moderation.category == OClocherMatchingModeration.Category.OK:
