@@ -1,0 +1,7 @@
+{% autoescape off %}{% with matching=moderation.oclocher_matching website=moderation.oclocher_organization.website %}Lieux OClocher sans église pour {{ website.name }}
+
+Le LLM n'a rattaché certains lieux de l'organisation OClocher {{ moderation.oclocher_organization.organization_id }} à aucune église du site {{ website.name }} (website {{ website.uuid }}). Les horaires de ces lieux sont publiés sans église (church_id -1).
+
+{% include 'copilot_prompts/_oclocher_matching.txt' %}
+Pour chaque lieu sans église : correspond-il en fait à une église existante, sous un autre nom ? Manque-t-il une église dans Confessio (à créer avec `add_church`) ? Ou est-ce un lieu sans confessions, ou celui d'une autre paroisse ? Propose la correspondance correcte, lieu par lieu.
+{% endwith %}{% endautoescape %}

@@ -1,0 +1,7 @@
+{% autoescape off %}{% with matching=moderation.oclocher_matching website=moderation.oclocher_organization.website %}Correspondance OClocher pour {{ website.name }}
+
+Le LLM a rattaché chaque lieu de l'organisation OClocher {{ moderation.oclocher_organization.organization_id }} à une église du site {{ website.name }} (website {{ website.uuid }}).
+
+{% include 'copilot_prompts/_oclocher_matching.txt' %}
+Vérifie cette correspondance lieu par lieu, et propose la version corrigée si elle contient des erreurs.
+{% endwith %}{% endautoescape %}

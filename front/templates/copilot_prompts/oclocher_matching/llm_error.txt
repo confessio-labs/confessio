@@ -1,0 +1,10 @@
+{% autoescape off %}{% with matching=moderation.oclocher_matching website=moderation.oclocher_organization.website %}Échec de la correspondance OClocher pour {{ website.name }}
+
+Le LLM qui fait correspondre les lieux de l'organisation OClocher {{ moderation.oclocher_organization.organization_id }} aux églises du site {{ website.name }} (website {{ website.uuid }}) a échoué. Tant qu'il n'y a pas de correspondance, aucun horaire OClocher n'est publié pour ce site.
+
+Erreur :
+{{ matching.llm_error_detail|truncatechars:1000 }}
+
+{% include 'copilot_prompts/_oclocher_matching.txt' %}
+Est-ce un incident ponctuel ou un bug (prompt, format de réponse) à signaler ? Propose la correspondance correcte, lieu par lieu, pour que je la saisisse dans human_matrix.
+{% endwith %}{% endautoescape %}

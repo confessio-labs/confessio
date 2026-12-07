@@ -1,0 +1,6 @@
+{% autoescape off %}{% with website=moderation.website %}Plusieurs widgets OClocher sur {{ website.name }}
+
+Les pages du site {{ website.name }} (website {{ website.uuid }}, {{ website.home_url }}) contiennent des widgets de plusieurs organisations OClocher : on n'a donc rien changé au rattachement du site. {% if website.oclocher_organization %}Il est actuellement rattaché à l'organisation {{ website.oclocher_organization.organization_id }}.{% else %}Il n'est actuellement rattaché à aucune organisation.{% endif %}
+{% include 'copilot_prompts/_oclocher_widget.txt' %}
+Retrouve les widgets affichés par le site et leurs organisations. Laquelle est celle de cette paroisse (les autres peuvent être celles de paroisses voisines ou du diocèse) ? Dis-moi laquelle rattacher au site, ou s'il ne faut en rattacher aucune.
+{% endwith %}{% endautoescape %}
