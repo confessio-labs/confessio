@@ -12,8 +12,8 @@ from django.views.decorators.http import require_POST
 from core.services.background_task_service import TaskStatus, get_task_run_state
 from front.models import CopilotDiscussion, CopilotDiscussionItem
 from front.services.copilot.items import add_item
-from front.services.copilot.moderation_prompt import (get_latest_discussion, get_moderation,
-                                                      render_moderation_prompt)
+from front.services.copilot.moderation_prompt import (get_discussion_moderation, get_moderation,
+                                                      link_discussion, render_moderation_prompt)
 from front.tasks import worker_resume_copilot_turn, worker_run_copilot_turn
 
 Status = CopilotDiscussion.Status
@@ -94,7 +94,7 @@ def copilot(request, discussion_uuid=None):
         'discussions': _recent_discussions(),
         'discussion': discussion,
         'items': items,
-        'moderation': discussion.moderation if discussion else None,
+        'moderation': get_discussion_moderation(discussion) if discussion else None,
     })
 
 
@@ -102,9 +102,8 @@ def copilot(request, discussion_uuid=None):
 @permission_required("scheduling.change_sentence")
 def copilot_moderation(request, resource, moderation_uuid):
     moderation = get_moderation(resource, moderation_uuid)
-    discussion = get_latest_discussion(moderation)
-    if discussion is not None:
-        return redirect('copilot_view', discussion_uuid=discussion.uuid)
+    if moderation.copilot_discussion_id is not None:
+        return redirect('copilot_view', discussion_uuid=moderation.copilot_discussion_id)
     # Only pre-filled: the discussion is created, and linked, when the admin sends it.
     return render(request, 'pages/copilot.html', {
         'discussions': _recent_discussions(),
@@ -126,7 +125,9 @@ def copilot_new(request):
     moderation = (get_moderation(moderation_resource, request.POST.get('moderation_uuid'))
                   if moderation_resource else None)
     discussion = CopilotDiscussion.objects.create(
-        user=request.user, title=text[:80], status=Status.RUNNING, moderation=moderation)
+        user=request.user, title=text[:80], status=Status.RUNNING)
+    if moderation is not None:
+        link_discussion(moderation, discussion)
     add_item(discussion, ItemType.USER_MESSAGE, text=text)
     worker_run_copilot_turn(str(discussion.uuid), text)
     return JsonResponse({'redirect': reverse('copilot_view', args=[discussion.uuid])})

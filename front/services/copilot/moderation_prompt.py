@@ -5,13 +5,13 @@ generic one, so a new moderation type gets a usable message before anyone writes
 """
 import re
 
-from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.template.loader import select_template
 
 from front.models import CopilotDiscussion
-from front.services.moderation_stats_service import MODERATION_CLASS_BY_RESOURCE
+from front.services.moderation_stats_service import (MODERATION_CLASS_BY_RESOURCE,
+                                                     MODERATION_CLASSES)
 from registry.models import ModerationMixin
 
 DEFAULT_PROMPT_TEMPLATE = 'copilot_prompts/default.txt'
@@ -27,12 +27,18 @@ def get_moderation(resource: str, moderation_uuid) -> ModerationMixin:
         raise Http404(f'No {resource} moderation {moderation_uuid}')
 
 
-def get_latest_discussion(moderation: ModerationMixin) -> CopilotDiscussion | None:
-    return (CopilotDiscussion.objects
-            .filter(moderation_content_type=ContentType.objects.get_for_model(moderation),
-                    moderation_uuid=moderation.uuid)
-            .order_by('-created_at')
-            .first())
+def link_discussion(moderation: ModerationMixin, discussion: CopilotDiscussion) -> None:
+    # A queryset update: save() would add a row to the moderation's history and bump updated_at.
+    type(moderation).objects.filter(uuid=moderation.uuid).update(copilot_discussion=discussion)
+
+
+def get_discussion_moderation(discussion: CopilotDiscussion) -> ModerationMixin | None:
+    # The link lives on the moderation side, one table per moderation type.
+    for moderation_class in MODERATION_CLASSES:
+        moderation = moderation_class.objects.filter(copilot_discussion=discussion).first()
+        if moderation is not None:
+            return moderation
+    return None
 
 
 def get_prompt_template_names(resource: str, category: str) -> list[str]:
