@@ -7,7 +7,7 @@ import re
 
 from django.core.exceptions import ValidationError
 from django.http import Http404
-from django.template.loader import select_template
+from django.template.loader import render_to_string, select_template
 
 from front.models import CopilotDiscussion
 from front.services.moderation_stats_service import (MODERATION_CLASS_BY_RESOURCE,
@@ -45,10 +45,24 @@ def get_prompt_template_names(resource: str, category: str) -> list[str]:
     return [f'copilot_prompts/{resource}/{category}.txt', DEFAULT_PROMPT_TEMPLATE]
 
 
+def get_db_references(moderation: ModerationMixin) -> list[tuple[str, str, str]]:
+    # (field, table, uuid) of the moderation and of every row it points at, so the agent can query
+    # them straight away instead of reading the moderation first.
+    references = [('moderation', moderation._meta.db_table, str(moderation.uuid))]
+    for field in moderation._meta.concrete_fields:
+        value = getattr(moderation, field.attname)
+        if field.is_relation and field.name != 'copilot_discussion' and value is not None:
+            references.append((field.name, field.related_model._meta.db_table, str(value)))
+    return references
+
+
 def render_moderation_prompt(moderation: ModerationMixin) -> str:
     template = select_template(get_prompt_template_names(moderation.resource,
                                                          moderation.category))
-    text = template.render({'moderation': moderation, 'db_table': moderation._meta.db_table})
+    context = {'moderation': moderation, 'db_references': get_db_references(moderation)}
+    # Appended to every template, so that a new one cannot forget it.
+    text = (template.render(context) + '\n\n'
+            + render_to_string('copilot_prompts/_references.txt', context))
     # Template tags and stripped HTML leave indentation and runs of blank lines behind.
     text = '\n'.join(line.strip() for line in text.splitlines())
     return re.sub(r'\n{3,}', '\n\n', text).strip()

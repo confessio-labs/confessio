@@ -2,7 +2,6 @@
 
 Aide-moi à traiter cette modération.
 - Catégorie : {{ moderation.category }} ({{ moderation.get_category_display }}), statut : {{ moderation.get_status_display }}
-- Ligne : table `{{ db_table }}`, uuid {{ moderation.uuid }}
 {% if moderation.website %}- Paroisse : {{ moderation.website.name }} (website {{ moderation.website.uuid }}, {{ moderation.website.home_url }})
 {% endif %}{% if moderation.comment %}- Commentaire du modérateur : « {{ moderation.comment }} »
 {% endif %}

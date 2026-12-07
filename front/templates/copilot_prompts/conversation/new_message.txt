@@ -7,7 +7,7 @@ Un correspondant nous a écrit par e-mail (conversation {{ conversation.uuid }},
 {% include 'copilot_prompts/_website.txt' with website=conversation.approval.website church=conversation.approval.church %}{% elif conversation.file_note %}Cette conversation fait suite au document déposé {{ conversation.file_note.uuid }}.
 {% include 'copilot_prompts/_website.txt' with website=conversation.file_note.website church=conversation.file_note.church %}{% elif conversation.text_note %}Cette conversation fait suite à la note déposée {{ conversation.text_note.uuid }}.
 {% include 'copilot_prompts/_website.txt' with website=conversation.text_note.website church=conversation.text_note.church %}{% endif %}
-{% with last=conversation.messages.last %}{% if last %}Dernier message du fil ({% if last.direction == 'inbound' %}reçu{% else %}envoyé par nous{% endif %} le {{ last.created_at|date:"d/m/Y" }}) :
+{% with last=conversation.messages.last %}{% if last %}Dernier message du fil ({% if last.direction == 'inbound' %}reçu{% else %}envoyé par nous{% endif %} le {{ last.created_at|date:"d/m/Y" }}, message {{ last.uuid }}) :
 « {{ last.body|truncatechars:4000 }} »
 {% endif %}{% endwith %}
 Que demande ce correspondant ? S'il signale une erreur (horaires, paroisse, église, site), enquête et propose les corrections. Puis rédige la réponse à lui envoyer.
