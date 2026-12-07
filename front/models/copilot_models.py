@@ -1,3 +1,4 @@
+from django.contrib.contenttypes.fields import GenericForeignKey
 from django.db import models
 
 from core.models.base_models import TimeStampMixin
@@ -13,8 +14,13 @@ class CopilotDiscussion(TimeStampMixin):
     user = models.ForeignKey('auth.User', on_delete=models.SET_NULL, null=True,
                              related_name='copilot_discussions')
     title = models.CharField(max_length=255, blank=True)
-    website = models.ForeignKey('registry.Website', on_delete=models.SET_NULL, null=True,
-                                blank=True, related_name='copilot_discussions')
+    # Generic because the moderation models are spread over six apps. `moderation` resolves to
+    # None once that moderation is deleted (validated website/parish/church ones are).
+    moderation_content_type = models.ForeignKey('contenttypes.ContentType',
+                                                on_delete=models.SET_NULL, null=True, blank=True,
+                                                related_name='+')
+    moderation_uuid = models.UUIDField(null=True, blank=True)
+    moderation = GenericForeignKey('moderation_content_type', 'moderation_uuid')
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.IDLE)
     # Write-through cache of the native PydanticAI message history (ModelMessagesTypeAdapter),
     # refreshed on every finalize. A new turn's context is rebuilt from the CopilotDiscussionItem

@@ -1,0 +1,9 @@
+{% autoescape off %}{% with note=moderation.text_note %}Note déposée pour {{ note.website.name }}
+
+Un visiteur a déposé le {{ note.created_at|date:"d/m/Y" }} une note, valable jusqu'au {{ note.expire_at|date:"d/m/Y" }} (text_note {{ note.uuid }}).
+{% include 'copilot_prompts/_website.txt' with website=note.website church=note.church %}
+Son contenu :
+« {{ note.content }} »
+
+Ce contenu est-il pertinent (horaires de la paroisse), ou inapproprié / hors sujet ? Les horaires qu'il donne sont-ils bien repris dans les horaires publiés du site ? Signale les écarts et propose les corrections.
+{% endwith %}{% endautoescape %}

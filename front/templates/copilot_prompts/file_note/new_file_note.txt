@@ -1,0 +1,16 @@
+{% autoescape off %}{% with note=moderation.file_note %}Document déposé pour {{ note.website.name }}
+
+Un visiteur a déposé le {{ note.created_at|date:"d/m/Y" }} le document « {{ note.name }} » ({{ note.mime_type }}), valable jusqu'au {{ note.expire_at|date:"d/m/Y" }} (file_note {{ note.uuid }}).
+{% include 'copilot_prompts/_website.txt' with website=note.website church=note.church %}
+{% if note.caption %}Sa légende :
+« {{ note.caption }} »
+
+{% endif %}{% if note.human_html %}Texte extrait du document, corrigé par un humain :
+{{ note.human_html|striptags|truncatechars:4000 }}
+{% elif note.llm_html %}Texte extrait du document par LLM :
+{{ note.llm_html|striptags|truncatechars:4000 }}
+{% elif note.llm_error_detail %}L'extraction du texte a échoué : {{ note.llm_error_detail|truncatechars:500 }}
+{% else %}Le texte du document n'a pas encore été extrait.
+{% endif %}
+Tu ne vois pas le document, seulement le texte extrait. Ce contenu est-il pertinent (horaires de la paroisse), ou inapproprié / hors sujet ? Les horaires qu'il donne sont-ils bien repris dans les horaires publiés du site ? Signale les écarts et propose les corrections.
+{% endwith %}{% endautoescape %}

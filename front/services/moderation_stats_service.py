@@ -29,6 +29,8 @@ MODERATION_CLASSES = [
     TextNoteModeration,
 ]
 
+MODERATION_CLASS_BY_RESOURCE = {cls.resource: cls for cls in MODERATION_CLASSES}
+
 
 # Groups are created by hand in the Django admin: anyone outside `developer` is a moderator.
 DEVELOPER_GROUP_NAME = 'developer'

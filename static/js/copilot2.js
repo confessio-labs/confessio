@@ -11,6 +11,8 @@ $(function () {
         items: $layout.data("url-items"),
     };
     var discussionUuid = $layout.data("discussion-uuid");
+    var moderationResource = $layout.data("moderation-resource");
+    var moderationUuid = $layout.data("moderation-uuid");
     var csrfToken = $("[name=csrfmiddlewaretoken]").val();
 
     var $messages = $("#copilot-messages");
@@ -117,7 +119,12 @@ $(function () {
 
         if (!discussionUuid) {
             setBusy(true);
-            post(urls.newDiscussion, { text: text }).done(function (resp) {
+            var data = { text: text };
+            if (moderationResource) {
+                data.moderation_resource = moderationResource;
+                data.moderation_uuid = moderationUuid;
+            }
+            post(urls.newDiscussion, data).done(function (resp) {
                 window.location = resp.redirect;
             }).fail(function () {
                 setBusy(false);

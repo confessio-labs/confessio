@@ -1,0 +1,10 @@
+{% autoescape off %}{% with approval=moderation.approval %}Nouveau commentaire sur une confirmation d'horaires de {{ approval.website.name }}
+
+Un visiteur avait indiqué le {{ approval.created_at|date:"d/m/Y" }} que les horaires publiés sont corrects (approval {{ approval.uuid }}).
+{% include 'copilot_prompts/_website.txt' with website=approval.website church=approval.church %}
+{% if approval.content %}Son message :
+« {{ approval.content }} »
+
+{% endif %}{% include 'copilot_prompts/_comments.txt' with comments=approval.comments.all|dictsort:"created_at" %}
+Le dernier commentaire vient d'arriver. Signale-t-il une erreur dans les horaires publiés ? Si oui, enquête et propose les corrections ; sinon, dis-le simplement.
+{% endwith %}{% endautoescape %}

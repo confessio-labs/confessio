@@ -10,7 +10,6 @@ discussion stuck in RUNNING. A display nicety must never break a turn.
 """
 from django.core.exceptions import ValidationError
 
-from front.models import CopilotDiscussion
 from registry.models import Church, Parish, Website
 
 # An update_* only touches the keys the agent sent, so `fields=None` means "snapshot those" and no
@@ -63,20 +62,6 @@ def _get_instance(model, target_uuid):
         return None
 
 
-def _assign_website_before(discussion: CopilotDiscussion) -> dict:
-    """assign_website re-points the discussion itself, not a registry entity.
-
-    Read the website afresh: the in-memory discussion was loaded at the start of the run, and on
-    the resume path an approved do_assign_website updates it through a queryset, which leaves the
-    Python object stale.
-    """
-    current = (CopilotDiscussion.objects
-               .filter(uuid=discussion.uuid)
-               .values_list('website__uuid', flat=True)
-               .first())
-    return {'website_uuid': str(current) if current else None}
-
-
 def _parsing_before(tool_args: dict) -> dict | None:
     """update_parsing_human_json replaces a whole schedules json, not a set of flat fields.
 
@@ -97,8 +82,7 @@ def _parsing_before(tool_args: dict) -> dict | None:
     return {'schedules_list': schedules_json, 'schedules_list_version': version}
 
 
-def snapshot_before_values(discussion: CopilotDiscussion, tool_name: str,
-                           tool_args) -> dict | None:
+def snapshot_before_values(tool_name: str, tool_args) -> dict | None:
     """Return {arg_key: current value in DB} for what a proposed tool is about to change.
 
     The identity key (the target's own uuid) is skipped: it is not modified. Keys whose current
@@ -108,8 +92,6 @@ def snapshot_before_values(discussion: CopilotDiscussion, tool_name: str,
     if not isinstance(tool_args, dict):
         return None
     try:
-        if tool_name == 'assign_website':
-            return _assign_website_before(discussion)
         if tool_name == 'update_parsing_human_json':
             return _parsing_before(tool_args)
         if tool_name not in _TARGETS:

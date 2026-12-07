@@ -1,0 +1,2 @@
+{% autoescape off %}{% if report.email %}Il a laissé son e-mail : on peut lui répondre.{% else %}Il n'a pas laissé d'e-mail : on ne peut pas lui répondre.{% endif %}
+{% endautoescape %}

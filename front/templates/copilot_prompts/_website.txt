@@ -1,0 +1,3 @@
+{% autoescape off %}Paroisse : {{ website.name }} (website {{ website.uuid }}, {{ website.home_url }})
+{% if church %}Église : {{ church.name }}, {{ church.city }} (church {{ church.uuid }})
+{% endif %}{% endautoescape %}

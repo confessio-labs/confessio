@@ -1,0 +1,11 @@
+{% autoescape off %}{% with issue=moderation.issue %}Signalement sur {{ issue.website.name }}
+
+Un visiteur a signalé un problème le {{ issue.created_at|date:"d/m/Y" }} (issue {{ issue.uuid }}).
+{% include 'copilot_prompts/_website.txt' with website=issue.website church=issue.church %}
+Son message :
+« {{ issue.content }} »
+
+{% include 'copilot_prompts/_contact.txt' with report=issue %}
+{% include 'copilot_prompts/_comments.txt' with comments=issue.comments.all|dictsort:"created_at" %}
+Vérifie si ce signalement est fondé (horaires publiés, pages crawlées, paroisse et églises). S'il l'est, propose les corrections ; sinon, rédige la réponse à lui envoyer.
+{% endwith %}{% endautoescape %}

@@ -160,13 +160,6 @@ def _get(model, label, **kwargs):
         raise ValueError(f'No {label} found for {kwargs}.')
 
 
-def do_assign_website(discussion_uuid: str, website_uuid: str) -> dict:
-    from front.models import CopilotDiscussion
-    website = _get(Website, 'website', uuid=website_uuid)
-    CopilotDiscussion.objects.filter(uuid=discussion_uuid).update(website=website)
-    return {'assigned_website_uuid': str(website.uuid), 'website_name': website.name}
-
-
 def do_add_church(parish_uuid: str, name: str, city: str | None = None,
                   zipcode: str | None = None, address: str | None = None,
                   latitude: float | None = None, longitude: float | None = None) -> dict:

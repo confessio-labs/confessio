@@ -1,0 +1,10 @@
+{% autoescape off %}{% with issue=moderation.issue %}Nouveau commentaire sur un signalement de {{ issue.website.name }}
+
+Un visiteur avait signalé un problème le {{ issue.created_at|date:"d/m/Y" }} (issue {{ issue.uuid }}).
+{% include 'copilot_prompts/_website.txt' with website=issue.website church=issue.church %}
+Son message :
+« {{ issue.content }} »
+
+{% include 'copilot_prompts/_comments.txt' with comments=issue.comments.all|dictsort:"created_at" %}
+Le dernier commentaire vient d'arriver. Rouvre-t-il le problème, ou apporte-t-il une information nouvelle ? Enquête si besoin, propose les corrections, ou rédige la réponse à envoyer.
+{% endwith %}{% endautoescape %}
