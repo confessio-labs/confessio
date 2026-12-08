@@ -42,6 +42,7 @@ class MyTestCase(unittest.TestCase):
             'madeleine',
             'bjmm',
             'paroissesaintpauldelalys',
+            'penitentielle',
         ]
 
     def test_extract(self):
