@@ -16,6 +16,11 @@ CONFESSIONS_MENTIONS = [
     'reconciliation',
     'pardon',
     'absolution',
+    'penitentiel',
+    'penitentielle',
+    'penitentiels',
+    'penitentielles',
+    'penitence',
 ]
 
 SCHEDULES_MENTIONS = [
