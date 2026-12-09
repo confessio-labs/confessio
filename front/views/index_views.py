@@ -1,5 +1,6 @@
 import dataclasses
 import json
+import math
 from datetime import date
 
 from django.core.exceptions import ValidationError
@@ -192,9 +193,10 @@ def render_map(request, center,
 def extract_float(key: str, request) -> float | None:
     value = request.GET.get(key, '')
     try:
-        return float(value)
+        number = float(value)
     except ValueError:
         return None
+    return number if math.isfinite(number) else None
 
 
 def extract_int(key: str, request, default: int) -> int | None:

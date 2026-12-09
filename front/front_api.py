@@ -8,6 +8,7 @@ from django.http import Http404
 from ninja import NinjaAPI, Schema, File, Form
 from ninja.errors import HttpError
 from ninja.files import UploadedFile
+from pydantic import FiniteFloat
 
 from attaching.models import FileNote, TextNote
 from attaching.public_model import NoteTtl
@@ -466,12 +467,12 @@ class ErrorSchema(Schema):
 
 @api.get("/search", response=SearchResultOut)
 def api_front_search(request,
-                     latitude: float | None = None,
-                     longitude: float | None = None,
-                     min_lat: float | None = None,
-                     min_lng: float | None = None,
-                     max_lat: float | None = None,
-                     max_lng: float | None = None,
+                     latitude: FiniteFloat | None = None,
+                     longitude: FiniteFloat | None = None,
+                     min_lat: FiniteFloat | None = None,
+                     min_lng: FiniteFloat | None = None,
+                     max_lat: FiniteFloat | None = None,
+                     max_lng: FiniteFloat | None = None,
                      date_filter: date | None = None,
                      hour_min: int = 0, hour_max: int = 24 * 60 - 1,
                      limit: int = DEFAULT_LIMIT,
@@ -490,10 +491,10 @@ def api_front_search(request,
 
 @api.get("/search/home", response=SearchResultOut)
 def api_front_search_home(request,
-                          min_lat: float,
-                          min_lng: float,
-                          max_lat: float,
-                          max_lng: float,
+                          min_lat: FiniteFloat,
+                          min_lng: FiniteFloat,
+                          max_lat: FiniteFloat,
+                          max_lng: FiniteFloat,
                           date_filter: date | None = None,
                           hour_min: int = 0, hour_max: int = 24 * 60 - 1,
                           limit: int = DEFAULT_LIMIT,
@@ -597,8 +598,9 @@ def api_front_church_details(request, church_uuid: UUID,
 
 @api.get("/autocomplete", response=list[AutocompleteItem])
 async def api_front_autocomplete(request, query: str,
-                                 latitude: float | None = None,
-                                 longitude: float | None = None) -> list[AutocompleteItem]:
+                                 latitude: FiniteFloat | None = None,
+                                 longitude: FiniteFloat | None = None
+                                 ) -> list[AutocompleteItem]:
     results = await get_aggregated_response(query, latitude, longitude)
     return list(map(lambda r: AutocompleteItem.from_autocomplete_result(r), results))
 
