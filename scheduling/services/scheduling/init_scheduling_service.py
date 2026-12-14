@@ -35,14 +35,14 @@ def get_scraping_history_ids(website: Website) -> list[int]:
 
 def get_file_note_history_ids(website: Website) -> list[int]:
     file_note_history_ids = []
-    for file_note in website.file_notes.all():
+    for file_note in website.file_notes.filter(censored_at__isnull=True):
         file_note_history_ids.append(file_note.history.latest().history_id)
     return file_note_history_ids
 
 
 def get_text_note_history_ids(website: Website) -> list[int]:
     text_note_history_ids = []
-    for text_note in website.text_notes.all():
+    for text_note in website.text_notes.filter(censored_at__isnull=True):
         text_note_history_ids.append(text_note.history.latest().history_id)
     return text_note_history_ids
 

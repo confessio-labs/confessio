@@ -110,15 +110,19 @@ def get_traffic_chart(period: Period) -> dict:
     return build_chart({'Visiteurs uniques': counts}, period, localdate())
 
 
+def _visitor_report_series(censored: bool, period: Period) -> dict[str, dict[date, int]]:
+    return {
+        label: _count_by_bucket(
+            cls.objects.filter(user__isnull=True, censored_at__isnull=not censored),
+            'created_at', period)
+        for label, cls in [('Issues', Issue), ('Approvals', Approval),
+                           ('Notes fichier', FileNote), ('Notes texte', TextNote)]
+    }
+
+
 def get_engagement_chart(period: Period) -> dict:
     series = {
-        'Issues': _count_by_bucket(Issue.objects.filter(user__isnull=True), 'created_at', period),
-        'Approvals': _count_by_bucket(Approval.objects.filter(user__isnull=True), 'created_at',
-                                      period),
-        'Notes fichier': _count_by_bucket(FileNote.objects.filter(user__isnull=True),
-                                          'created_at', period),
-        'Notes texte': _count_by_bucket(TextNote.objects.filter(user__isnull=True),
-                                        'created_at', period),
+        **_visitor_report_series(censored=False, period=period),
         'Commentaires': _sum_counts(*(
             _count_by_bucket(cls.objects.filter(user__isnull=True), 'created_at', period)
             for cls in COMMENT_CLASSES
@@ -127,6 +131,11 @@ def get_engagement_chart(period: Period) -> dict:
             Message.objects.filter(direction=Message.Direction.INBOUND), 'created_at', period),
     }
     return build_chart(series, period, localdate(), stacked=True)
+
+
+def get_spam_chart(period: Period) -> dict:
+    return build_chart(_visitor_report_series(censored=True, period=period), period, localdate(),
+                       stacked=True)
 
 
 ##############
@@ -212,6 +221,7 @@ def get_stats_charts(period: Period) -> dict[str, dict]:
     return {
         'traffic': get_traffic_chart(period),
         'engagement': get_engagement_chart(period),
+        'spam': get_spam_chart(period),
         'moderator_volume': get_moderator_volume_chart(arrivals, validations, bugs, period),
         'resolution': get_resolution_chart(moderator_rows, period),
         'validations_by_user': get_transitions_by_user_chart(validations, period),

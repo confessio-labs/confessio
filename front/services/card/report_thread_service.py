@@ -35,12 +35,19 @@ class ReportThread:
     def is_text_note(self) -> bool:
         return isinstance(self.head, TextNote)
 
+    @property
+    def is_censored(self) -> bool:
+        return self.head.censored_at is not None
 
-def get_report_threads(website: Website) -> list[ReportThread]:
-    heads = list(Issue.objects.filter(website=website).prefetch_related('comments__user')) \
-        + list(Approval.objects.filter(website=website).prefetch_related('comments__user')) \
-        + list(FileNote.objects.filter(website=website).prefetch_related('comments__user')) \
-        + list(TextNote.objects.filter(website=website).prefetch_related('comments__user'))
+
+def get_report_threads(website: Website, include_censored: bool = False
+                       ) -> list[ReportThread]:
+    heads = []
+    for head_class in (Issue, Approval, FileNote, TextNote):
+        query = head_class.objects.filter(website=website).prefetch_related('comments__user')
+        if not include_censored:
+            query = query.filter(censored_at__isnull=True)
+        heads += list(query)
     heads.sort(key=lambda head: head.created_at, reverse=True)
 
     return [ReportThread(head=head,

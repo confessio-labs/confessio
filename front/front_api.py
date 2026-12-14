@@ -769,7 +769,8 @@ def post_comment(request, head: Issue | Approval | FileNote | TextNote,
 def get_head_or_404(model: type[Issue | Approval | FileNote | TextNote], head_uuid: UUID
                     ) -> Issue | Approval | FileNote | TextNote:
     try:
-        return model.objects.select_related('website', 'church').get(uuid=head_uuid)
+        return model.objects.select_related('website', 'church') \
+            .get(uuid=head_uuid, censored_at__isnull=True)
     except model.DoesNotExist:
         raise Http404(f'{model.__name__} {head_uuid} does not exist')
 

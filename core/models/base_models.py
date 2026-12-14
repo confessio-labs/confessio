@@ -32,14 +32,20 @@ class BaseComment(BaseUserReport):
         abstract = True
 
 
-class BaseNote(BaseUserReport):
+class BaseCensorableReport(BaseUserReport):
+    censored_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(BaseUserReport.Meta):
+        abstract = True
+
+
+class BaseNote(BaseCensorableReport):
     class Status(models.TextChoices):
         ACTIVE = "active"
         EXPIRED = "expired"
-        CENSORED = "censored"
 
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.ACTIVE)
     expire_at = models.DateTimeField()
 
-    class Meta(BaseUserReport.Meta):
+    class Meta(BaseCensorableReport.Meta):
         abstract = True

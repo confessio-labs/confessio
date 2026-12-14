@@ -44,10 +44,13 @@ class NewReportError(Exception):
         super().__init__(message)
 
 
-def get_thread_head(website: Website, head_uuid: UUID | str
+def get_thread_head(website: Website, head_uuid: UUID | str, include_censored: bool = False
                     ) -> Issue | Approval | FileNote | TextNote:
     for head_class in (Issue, Approval, FileNote, TextNote):
-        head = head_class.objects.filter(uuid=head_uuid, website=website).first()
+        query = head_class.objects.filter(uuid=head_uuid, website=website)
+        if not include_censored:
+            query = query.filter(censored_at__isnull=True)
+        head = query.first()
         if head:
             return head
 
@@ -308,6 +311,27 @@ def unsolve_issue(issue: Issue):
         moderation.save()
 
 
+#################
+# CENSOR REPORT #
+#################
+
+def censor_report(head: Issue | Approval | FileNote | TextNote):
+    if head.censored_at is None:
+        head.censored_at = timezone.now()
+        head.save()
+
+    # Censoring is the moderation decision, so the thread leaves the moderation queue
+    for moderation in head.moderations.exclude(status=ModerationStatus.VALIDATED):
+        moderation.status = ModerationStatus.VALIDATED
+        moderation.save()
+
+
+def uncensor_report(head: Issue | Approval | FileNote | TextNote):
+    if head.censored_at is not None:
+        head.censored_at = None
+        head.save()
+
+
 ##################
 # CONVERT REPORT #
 ##################
@@ -422,14 +446,15 @@ def convert_issue_to_text_note(issue: Issue, ttl: NoteTtl) -> TextNote:
 ##################
 
 def get_count_and_label(website: Website):
-    # Filtered in Python to reuse the prefetched issues
-    issues = website.issues.all()
+    # Filtered in Python to reuse the prefetched issues and approvals
+    issues = [issue for issue in website.issues.all() if issue.censored_at is None]
+    approvals = [approval for approval in website.approvals.all() if approval.censored_at is None]
     # A solved issue means the data is now right
     solved_issue_count = sum(1 for issue in issues if issue.solved_at is not None)
 
     count_and_label = []
     for count, label, singular_tooltip, plural_tooltip in [
-        (len(website.approvals.all()) + solved_issue_count, '👍', 'avis positif', 'avis positifs'),
+        (len(approvals) + solved_issue_count, '👍', 'avis positif', 'avis positifs'),
         (len(issues) - solved_issue_count, '👎', 'erreur signalée', 'erreurs signalées'),
     ]:
         if count:

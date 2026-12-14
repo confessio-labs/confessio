@@ -14,8 +14,10 @@ class IssueCommentInline(admin.TabularInline):
 
 @admin.register(Issue)
 class IssueAdmin(ModelAdmin):
-    list_display = ['content', 'website', 'solved_at', 'created_at']
-    fields = ['content', 'website', 'church', 'solved_at', 'user', 'email', 'created_at']
+    list_display = ['content', 'website', 'solved_at', 'censored_at', 'created_at']
+    list_filter = ['censored_at']
+    fields = ['content', 'website', 'church', 'solved_at', 'censored_at', 'user', 'email',
+              'created_at']
     readonly_fields = ['website', 'church', 'user', 'email', 'created_at']
     inlines = [IssueCommentInline]
 
@@ -29,8 +31,9 @@ class ApprovalCommentInline(admin.TabularInline):
 
 @admin.register(Approval)
 class ApprovalAdmin(ModelAdmin):
-    list_display = ['content', 'website', 'created_at']
-    fields = ['content', 'website', 'church', 'user', 'email', 'created_at']
+    list_display = ['content', 'website', 'censored_at', 'created_at']
+    list_filter = ['censored_at']
+    fields = ['content', 'website', 'church', 'censored_at', 'user', 'email', 'created_at']
     readonly_fields = ['website', 'church', 'user', 'email', 'created_at']
     inlines = [ApprovalCommentInline]
 

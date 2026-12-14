@@ -317,8 +317,8 @@
                 </div>
 
                 {% for thread in report_threads %}
-                    {% if thread.is_file_note or thread.is_text_note or thread.head.content or thread.is_issue and request|is_staff %}
-                        <div class="card border-0 mt-4">
+                    {% if thread.is_file_note or thread.is_text_note or thread.head.content or thread.is_issue and request|is_staff or thread.is_censored %}
+                        <div class="card border-0 mt-4{% if thread.is_censored %} opacity-50{% endif %}">
                             <div class="card-body">
                                 <strong>
                                     {% if thread.is_file_note %}
@@ -334,6 +334,9 @@
                                     {% endif %}
                                 </strong>{% if not thread.is_file_note %}<small> - </small>{% endif %}
                                 {% if request|is_staff %}
+                                    {% if thread.is_censored %}
+                                        <span class="badge bg-danger">Censored</span>
+                                    {% endif %}
                                     {% for moderation in head_moderations_by_thread_uuid|get_item:thread.head.uuid %}
                                         <a href="{{ moderation|get_url }}" target="_blank">
                                             {% display_status_badge moderation.status %}
@@ -360,6 +363,16 @@
                                             <button type="submit" class="btn btn-sm btn-outline-danger">Convert to issue</button>
                                         </form>
                                     {% endif %}
+                                    <form method="POST" class="d-inline" action="{% url 'website_report_censored' website_uuid=page_website.uuid report_uuid=thread.head.uuid %}">
+                                        {% csrf_token %}
+                                        {% if thread.is_censored %}
+                                            <input type="hidden" name="censored" value="0">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary">Uncensor</button>
+                                        {% else %}
+                                            <input type="hidden" name="censored" value="1">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Censor</button>
+                                        {% endif %}
+                                    </form>
                                 {% endif %}
                                 {% if thread.is_file_note %}
                                     {% url 'admin:attaching_filenote_change' thread.head.uuid as admin_url %}
@@ -389,6 +402,7 @@
                                         {% include 'includes/report_message.html' with message=comment moderations=None %}
                                     {% endif %}
                                 {% endfor %}
+                                {% if not thread.is_censored %}
                                 <form method="POST">
                                     <input type="hidden" name="main_report_uuid" value="{{ thread.head.uuid }}">
                                     <input type="hidden" name="feedback_type" value="comment">
@@ -416,6 +430,7 @@
                                         {% endfor %}
                                     {% endif %}
                                 </form>
+                                {% endif %}
                             </div>
                         </div>
                     {% endif %}

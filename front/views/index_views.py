@@ -20,7 +20,8 @@ from attaching.models import TextNote
 from fetching.models import OClocherOrganization
 from front.models import Issue
 from front.services.card.report_service import get_count_and_label, new_report, NewReportError, \
-    solve_issue, unsolve_issue, convert_issue_to_text_note, convert_text_note_to_issue
+    solve_issue, unsolve_issue, convert_issue_to_text_note, convert_text_note_to_issue, \
+    get_thread_head, censor_report, uncensor_report
 from front.services.card.report_thread_service import get_report_threads, \
     get_moderations_by_thread_uuid
 from front.services.card.scraping_url_service import get_scraping_parsing_urls
@@ -143,8 +144,9 @@ def render_map(request, center,
 
     latitude, longitude = center
 
+    report_threads = get_report_threads(page_website, include_censored=is_staff_user(request)) \
+        if page_website else None
     # only staff sees the badge, so only staff pays for the query
-    report_threads = get_report_threads(page_website) if page_website else None
     head_moderations_by_thread_uuid, comment_moderations_by_thread_uuid = {}, {}
     if report_threads and is_staff_user(request):
         head_moderations_by_thread_uuid, comment_moderations_by_thread_uuid = \
@@ -575,6 +577,26 @@ def website_issue_solved(request, website_uuid: str, issue_uuid: str):
         solve_issue(issue)
     else:
         unsolve_issue(issue)
+
+    return redirect(reverse('website_view', kwargs={'website_uuid': website_uuid})
+                    + '#previous-reports')
+
+
+@require_POST
+def website_report_censored(request, website_uuid: str, report_uuid: str):
+    if not is_staff_user(request):
+        return HttpResponseForbidden()
+
+    try:
+        website = Website.objects.get(uuid=website_uuid)
+        head = get_thread_head(website, report_uuid, include_censored=True)
+    except (Website.DoesNotExist, NewReportError):
+        return HttpResponseNotFound("Report does not exist for this website")
+
+    if request.POST.get('censored') == '1':
+        censor_report(head)
+    else:
+        uncensor_report(head)
 
     return redirect(reverse('website_view', kwargs={'website_uuid': website_uuid})
                     + '#previous-reports')
