@@ -81,9 +81,7 @@ def extract_text_note(text_note: TextNote):
 
 
 def extract_html_into_prunings(html: str | None, note: FileNote | TextNote):
-    extracted_html_list = crawling_get_extracted_v2_html_list(html)
-    if not extracted_html_list:
-        return
+    extracted_html_list = crawling_get_extracted_v2_html_list(html) or []
 
     prunings = []
     for extracted_html_item in extracted_html_list:
