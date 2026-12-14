@@ -24,7 +24,7 @@ from registry.models.base_moderation_models import ModerationStatus
 from core.services.admin_email_service import send_email_to_admin
 from front.utils.messaging_utils import ReportPlace, ReportQuote, build_report_place, \
     build_report_reply_bodies
-from front.utils.web_utils import clean_email, find_error_in_email, \
+from front.utils.web_utils import clean_email, find_error_in_email, find_error_in_js_check, \
     get_user_user_agent_and_ip, is_staff_user
 
 
@@ -171,6 +171,10 @@ def new_report(request, website: Website) -> str:
     content = request.POST.get('comment')
     main_report_uuid = request.POST.get('main_report_uuid')
     email = clean_email(request.POST.get('email'))
+
+    js_check_error = find_error_in_js_check(request)
+    if js_check_error:
+        raise NewReportError(400, js_check_error)
 
     if not feedback_type_str:
         raise NewReportError(400, 'Feedback type is None')

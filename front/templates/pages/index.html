@@ -457,4 +457,14 @@
         <script src="https://unpkg.com/filepond/dist/filepond.min.js"></script>
         <script src="{% static 'js/upload_document0.js' %}"></script>
     {% endif %}
+    <script>
+        // Form spam bots post without running JavaScript: the server rejects forms missing this field
+        document.querySelectorAll('form[method="post" i]').forEach(form => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'js_check';
+            input.value = '1';
+            form.appendChild(input);
+        });
+    </script>
 {% endblock javascripts %}
