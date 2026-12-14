@@ -52,6 +52,14 @@ def find_error_in_email(email: str | None) -> str | None:
     return None
 
 
+def find_error_in_js_check(request) -> str | None:
+    # Added by the page's script only: the form spam bots we get post without running JavaScript
+    if request.POST.get('js_check') == '1':
+        return None
+
+    return "JavaScript doit être activé pour envoyer ce formulaire."
+
+
 def redirect_with_url_params(url_name: str, query_params: dict, **kwargs):
     url = reverse(url_name, kwargs=kwargs)
     if query_params:

@@ -36,8 +36,8 @@ from front.services.search.search_service import TimeFilter, get_churches_in_box
     get_churches_by_website, get_churches_around, get_churches_by_diocese, \
     fetch_events, DEFAULT_SEARCH_BOX, SearchResult, get_box_center
 from front.services.search.stat_service import new_search_hit
-from front.utils.web_utils import clean_email, find_error_in_email, redirect_with_url_params, \
-    is_staff_user
+from front.utils.web_utils import clean_email, find_error_in_email, find_error_in_js_check, \
+    redirect_with_url_params, is_staff_user
 from registry.models import Website, Diocese, Church, City
 from registry.utils.string_utils import lower_first, city_and_prefix
 from scheduling.public_service import scheduling_get_indexed_scheduling, \
@@ -510,7 +510,8 @@ def website_upload_image(request, website_uuid: str):
         document = request.FILES.get('file-input', None)
         email = clean_email(request.POST.get('email'))
         ttl = extract_note_ttl(request)
-        upload_error_message = attaching_find_error_in_document_to_upload(document) \
+        upload_error_message = find_error_in_js_check(request) \
+            or attaching_find_error_in_document_to_upload(document) \
             or find_error_in_email(email) or find_error_in_note_ttl(ttl)
         if not upload_error_message:
             comment = request.POST.get('comment', None)
@@ -548,7 +549,8 @@ def website_add_text_note(request, website_uuid: str):
     content = request.POST.get('content', None)
     email = clean_email(request.POST.get('email'))
     ttl = extract_note_ttl(request)
-    error_message = attaching_find_error_in_text_note_content(content) \
+    error_message = find_error_in_js_check(request) \
+        or attaching_find_error_in_text_note_content(content) \
         or find_error_in_email(email) or find_error_in_note_ttl(ttl)
     if not error_message:
         text_note, error_message = attaching_add_text_note(content, website, request, ttl, email)
