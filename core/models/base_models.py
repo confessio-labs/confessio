@@ -20,6 +20,7 @@ class BaseUserReport(TimeStampMixin):
     user_agent = models.TextField(null=True, blank=True)
     ip_address_hash = models.CharField(max_length=64, null=True, blank=True)
     email = models.EmailField(null=True, blank=True)
+    censored_at = models.DateTimeField(null=True, blank=True)
 
     class Meta(TimeStampMixin.Meta):
         abstract = True
@@ -32,14 +33,7 @@ class BaseComment(BaseUserReport):
         abstract = True
 
 
-class BaseCensorableReport(BaseUserReport):
-    censored_at = models.DateTimeField(null=True, blank=True)
-
-    class Meta(BaseUserReport.Meta):
-        abstract = True
-
-
-class BaseNote(BaseCensorableReport):
+class BaseNote(BaseUserReport):
     class Status(models.TextChoices):
         ACTIVE = "active"
         EXPIRED = "expired"
@@ -47,5 +41,5 @@ class BaseNote(BaseCensorableReport):
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.ACTIVE)
     expire_at = models.DateTimeField()
 
-    class Meta(BaseCensorableReport.Meta):
+    class Meta(BaseUserReport.Meta):
         abstract = True

@@ -11,11 +11,12 @@ from attaching.models import FileNote, FileNoteComment, FileNoteModeration, Text
     TextNoteComment, TextNoteModeration
 from attaching.public_model import NoteTtl
 from attaching.public_service import attaching_extract_text_note
-from core.models.base_models import BaseUserReport
+from core.models.base_models import BaseComment, BaseUserReport
 from core.utils.telegram_utils import TelegramTopic, send_telegram_alert
 from front.models import Approval, ApprovalComment, ApprovalModeration, Issue, IssueComment, \
     IssueModeration, Message
-from front.services.card.report_thread_service import ReportThread
+from front.services.card.report_thread_service import COMMENT_CLASS_AND_HEAD_FIELDS, \
+    ReportThread
 from front.services.messaging.messaging_service import get_or_create_report_conversation, \
     send_message
 from registry.models import Church, Website
@@ -233,7 +234,8 @@ def add_necessary_moderation(website: Website, head: Issue | Approval | FileNote
 
 def reply_by_email(request: HttpRequest, head: Issue | Approval | FileNote | TextNote,
                    content: str, emails: list[str]) -> list[Message]:
-    thread = ReportThread(head=head, comments=list(head.comments.order_by('created_at')))
+    thread = ReportThread(head=head, comments=list(
+        head.comments.filter(censored_at__isnull=True).order_by('created_at')))
     place = get_report_place(request, head)
 
     messages = []
@@ -315,21 +317,41 @@ def unsolve_issue(issue: Issue):
 # CENSOR REPORT #
 #################
 
-def censor_report(head: Issue | Approval | FileNote | TextNote):
-    if head.censored_at is None:
-        head.censored_at = timezone.now()
-        head.save()
+def get_censorable_report(website: Website, report_uuid: UUID | str
+                          ) -> Issue | Approval | FileNote | TextNote | BaseComment:
+    try:
+        return get_thread_head(website, report_uuid, include_censored=True)
+    except NewReportError:
+        pass
+
+    for comment_class, head_field in COMMENT_CLASS_AND_HEAD_FIELDS:
+        comment = comment_class.objects.filter(
+            uuid=report_uuid, **{f'{head_field}__website': website}).first()
+        if comment:
+            return comment
+
+    raise NewReportError(404, f'Report {report_uuid} does not exist')
+
+
+def censor_report(report: Issue | Approval | FileNote | TextNote | BaseComment):
+    if report.censored_at is None:
+        report.censored_at = timezone.now()
+        report.save()
+
+    # A comment moderation covers every comment of the thread, some may still need a look
+    if isinstance(report, BaseComment):
+        return
 
     # Censoring is the moderation decision, so the thread leaves the moderation queue
-    for moderation in head.moderations.exclude(status=ModerationStatus.VALIDATED):
+    for moderation in report.moderations.exclude(status=ModerationStatus.VALIDATED):
         moderation.status = ModerationStatus.VALIDATED
         moderation.save()
 
 
-def uncensor_report(head: Issue | Approval | FileNote | TextNote):
-    if head.censored_at is not None:
-        head.censored_at = None
-        head.save()
+def uncensor_report(report: Issue | Approval | FileNote | TextNote | BaseComment):
+    if report.censored_at is not None:
+        report.censored_at = None
+        report.save()
 
 
 ##################

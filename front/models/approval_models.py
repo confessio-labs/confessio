@@ -1,11 +1,11 @@
 from django.db import models
 from simple_history.models import HistoricalRecords
 
-from core.models.base_models import BaseCensorableReport, BaseComment
+from core.models.base_models import BaseComment, BaseUserReport
 from registry.models import ModerationMixin
 
 
-class Approval(BaseCensorableReport):
+class Approval(BaseUserReport):
     website = models.ForeignKey('registry.Website', on_delete=models.CASCADE,
                                 related_name='approvals')
     church = models.ForeignKey('registry.Church', on_delete=models.SET_NULL,

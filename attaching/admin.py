@@ -6,7 +6,7 @@ from attaching.models import FileNote, FileNoteComment, TextNote, TextNoteCommen
 
 class FileNoteCommentInline(admin.TabularInline):
     model = FileNoteComment
-    fields = ['content', 'user', 'created_at']
+    fields = ['content', 'user', 'censored_at', 'created_at']
     readonly_fields = ['user', 'created_at']
     extra = 0
 
@@ -24,7 +24,7 @@ class FileNoteAdmin(ModelAdmin):
 
 class TextNoteCommentInline(admin.TabularInline):
     model = TextNoteComment
-    fields = ['content', 'user', 'created_at']
+    fields = ['content', 'user', 'censored_at', 'created_at']
     readonly_fields = ['user', 'created_at']
     extra = 0
 

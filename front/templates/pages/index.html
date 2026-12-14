@@ -397,9 +397,9 @@
                                 {% endif %}
                                 {% for comment in thread.comments %}
                                     {% if forloop.last %}
-                                        {% include 'includes/report_message.html' with message=comment moderations=comment_moderations_by_thread_uuid|get_item:thread.head.uuid %}
+                                        {% include 'includes/report_message.html' with message=comment moderations=comment_moderations_by_thread_uuid|get_item:thread.head.uuid is_comment=True %}
                                     {% else %}
-                                        {% include 'includes/report_message.html' with message=comment moderations=None %}
+                                        {% include 'includes/report_message.html' with message=comment moderations=None is_comment=True %}
                                     {% endif %}
                                 {% endfor %}
                                 {% if not thread.is_censored %}

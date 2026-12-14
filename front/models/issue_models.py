@@ -3,12 +3,12 @@ from django.db import models
 from django.utils import timezone
 from simple_history.models import HistoricalRecords
 
-from core.models.base_models import BaseCensorableReport, BaseComment
+from core.models.base_models import BaseComment, BaseUserReport
 from registry.models import ModerationMixin
 from registry.models.base_moderation_models import ModerationStatus
 
 
-class Issue(BaseCensorableReport):
+class Issue(BaseUserReport):
     website = models.ForeignKey('registry.Website', on_delete=models.CASCADE,
                                 related_name='issues')
     church = models.ForeignKey('registry.Church', on_delete=models.SET_NULL,

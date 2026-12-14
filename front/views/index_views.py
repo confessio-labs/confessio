@@ -21,7 +21,7 @@ from fetching.models import OClocherOrganization
 from front.models import Issue
 from front.services.card.report_service import get_count_and_label, new_report, NewReportError, \
     solve_issue, unsolve_issue, convert_issue_to_text_note, convert_text_note_to_issue, \
-    get_thread_head, censor_report, uncensor_report
+    get_censorable_report, censor_report, uncensor_report
 from front.services.card.report_thread_service import get_report_threads, \
     get_moderations_by_thread_uuid
 from front.services.card.scraping_url_service import get_scraping_parsing_urls
@@ -589,14 +589,14 @@ def website_report_censored(request, website_uuid: str, report_uuid: str):
 
     try:
         website = Website.objects.get(uuid=website_uuid)
-        head = get_thread_head(website, report_uuid, include_censored=True)
+        report = get_censorable_report(website, report_uuid)
     except (Website.DoesNotExist, NewReportError):
         return HttpResponseNotFound("Report does not exist for this website")
 
     if request.POST.get('censored') == '1':
-        censor_report(head)
+        censor_report(report)
     else:
-        uncensor_report(head)
+        uncensor_report(report)
 
     return redirect(reverse('website_view', kwargs={'website_uuid': website_uuid})
                     + '#previous-reports')

@@ -7,7 +7,7 @@ from front.models import Approval, ApprovalComment, Conversation, CopilotDiscuss
 
 class IssueCommentInline(admin.TabularInline):
     model = IssueComment
-    fields = ['content', 'user', 'created_at']
+    fields = ['content', 'user', 'censored_at', 'created_at']
     readonly_fields = ['user', 'created_at']
     extra = 0
 
@@ -24,7 +24,7 @@ class IssueAdmin(ModelAdmin):
 
 class ApprovalCommentInline(admin.TabularInline):
     model = ApprovalComment
-    fields = ['content', 'user', 'created_at']
+    fields = ['content', 'user', 'censored_at', 'created_at']
     readonly_fields = ['user', 'created_at']
     extra = 0
 
