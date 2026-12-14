@@ -6,8 +6,11 @@
 {% if message.church and request|is_staff %}
     <small class="text-muted">- {{ message.church.name }}</small>
 {% endif %}
+{% if is_comment and message.censored_at %}
+    <span class="badge bg-danger">Censored</span>
+{% endif %}
 {% if message.content %}
-<div>{{ message.content|urlize|linebreaksbr }}</div>
+<div{% if is_comment and message.censored_at %} class="opacity-50"{% endif %}>{{ message.content|urlize|linebreaksbr }}</div>
 {% else %}
 <div class="text-muted fst-italic">Sans commentaire</div>
 {% endif %}
@@ -20,5 +23,17 @@
             {% display_status_badge moderation.status %}
         </a>
     {% endfor %}
+    {% if is_comment %}
+        <form method="POST" class="d-inline" action="{% url 'website_report_censored' website_uuid=page_website.uuid report_uuid=message.uuid %}">
+            {% csrf_token %}
+            {% if message.censored_at %}
+                <input type="hidden" name="censored" value="0">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Uncensor</button>
+            {% else %}
+                <input type="hidden" name="censored" value="1">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Censor</button>
+            {% endif %}
+        </form>
+    {% endif %}
 {% endif %}
 <hr class="hr" />

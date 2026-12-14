@@ -3,13 +3,14 @@ from datetime import date, datetime, timedelta
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import connection
-from django.db.models import Count, DateField, QuerySet
+from django.db.models import Count, DateField, Q, QuerySet
 from django.db.models.functions import Trunc
 from django.utils.timezone import localdate, localtime
 from request.models import Request
 
 from attaching.models import FileNote, FileNoteComment, TextNote, TextNoteComment
 from front.models import Approval, ApprovalComment, Issue, IssueComment, Message
+from front.services.card.report_thread_service import COMMENT_CLASS_AND_HEAD_FIELDS
 from front.services.moderation_stats_service import MODERATION_CLASSES, MODERATOR_RESOURCES
 from front.utils.stats_utils import PROCESSING_QUANTILE, HistoryRow, Period, bucket_start, \
     build_chart, cohort_resolution, episodes, fold_series, transitions
@@ -110,23 +111,40 @@ def get_traffic_chart(period: Period) -> dict:
     return build_chart({'Visiteurs uniques': counts}, period, localdate())
 
 
+def _visitor_comments(comment_class, head_field: str, censored: bool) -> QuerySet:
+    # A comment under a censored head is hidden with it
+    hidden = Q(censored_at__isnull=False) | Q(**{f'{head_field}__censored_at__isnull': False})
+    comments = comment_class.objects.filter(user__isnull=True)
+    return comments.filter(hidden) if censored else comments.exclude(hidden)
+
+
+def _visitor_report_series(censored: bool, period: Period) -> dict[str, dict[date, int]]:
+    series = {
+        label: _count_by_bucket(
+            cls.objects.filter(user__isnull=True, censored_at__isnull=not censored),
+            'created_at', period)
+        for label, cls in [('Issues', Issue), ('Approvals', Approval),
+                           ('Notes fichier', FileNote), ('Notes texte', TextNote)]
+    }
+    series['Commentaires'] = _sum_counts(*(
+        _count_by_bucket(_visitor_comments(cls, head_field, censored), 'created_at', period)
+        for cls, head_field in COMMENT_CLASS_AND_HEAD_FIELDS
+    ))
+    return series
+
+
 def get_engagement_chart(period: Period) -> dict:
     series = {
-        'Issues': _count_by_bucket(Issue.objects.filter(user__isnull=True), 'created_at', period),
-        'Approvals': _count_by_bucket(Approval.objects.filter(user__isnull=True), 'created_at',
-                                      period),
-        'Notes fichier': _count_by_bucket(FileNote.objects.filter(user__isnull=True),
-                                          'created_at', period),
-        'Notes texte': _count_by_bucket(TextNote.objects.filter(user__isnull=True),
-                                        'created_at', period),
-        'Commentaires': _sum_counts(*(
-            _count_by_bucket(cls.objects.filter(user__isnull=True), 'created_at', period)
-            for cls in COMMENT_CLASSES
-        )),
+        **_visitor_report_series(censored=False, period=period),
         'Messages reçus': _count_by_bucket(
             Message.objects.filter(direction=Message.Direction.INBOUND), 'created_at', period),
     }
     return build_chart(series, period, localdate(), stacked=True)
+
+
+def get_spam_chart(period: Period) -> dict:
+    return build_chart(_visitor_report_series(censored=True, period=period), period, localdate(),
+                       stacked=True)
 
 
 ##############
@@ -212,6 +230,7 @@ def get_stats_charts(period: Period) -> dict[str, dict]:
     return {
         'traffic': get_traffic_chart(period),
         'engagement': get_engagement_chart(period),
+        'spam': get_spam_chart(period),
         'moderator_volume': get_moderator_volume_chart(arrivals, validations, bugs, period),
         'resolution': get_resolution_chart(moderator_rows, period),
         'validations_by_user': get_transitions_by_user_chart(validations, period),

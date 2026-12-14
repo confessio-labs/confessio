@@ -20,6 +20,7 @@ class BaseUserReport(TimeStampMixin):
     user_agent = models.TextField(null=True, blank=True)
     ip_address_hash = models.CharField(max_length=64, null=True, blank=True)
     email = models.EmailField(null=True, blank=True)
+    censored_at = models.DateTimeField(null=True, blank=True)
 
     class Meta(TimeStampMixin.Meta):
         abstract = True
@@ -36,7 +37,6 @@ class BaseNote(BaseUserReport):
     class Status(models.TextChoices):
         ACTIVE = "active"
         EXPIRED = "expired"
-        CENSORED = "censored"
 
     status = models.CharField(max_length=8, choices=Status.choices, default=Status.ACTIVE)
     expire_at = models.DateTimeField()

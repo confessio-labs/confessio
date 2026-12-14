@@ -33,6 +33,8 @@ urlpatterns = [
          views.website_issue_to_text_note, name='website_issue_to_text_note'),
     path('paroisse/<uuid:website_uuid>/text_note/<uuid:text_note_uuid>/to_issue',
          views.website_text_note_to_issue, name='website_text_note_to_issue'),
+    path('paroisse/<uuid:website_uuid>/report/<uuid:report_uuid>/censored',
+         views.website_report_censored, name='website_report_censored'),
 
     # Authentication
     path('accounts/login/', views.UserLoginView.as_view(), name='login'),

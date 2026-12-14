@@ -1,12 +1,22 @@
 from dataclasses import dataclass
 from uuid import UUID
 
+from django.db.models import Prefetch
+
 from attaching.models import FileNote, FileNoteComment, FileNoteModeration, TextNote, \
     TextNoteComment, TextNoteModeration
 from front.models import Approval, ApprovalComment, ApprovalModeration, Issue, IssueComment, \
     IssueModeration
 from registry.models import Website
 from registry.models.base_moderation_models import ModerationMixin
+
+
+COMMENT_CLASS_AND_HEAD_FIELDS = (
+    (IssueComment, 'issue'),
+    (ApprovalComment, 'approval'),
+    (FileNoteComment, 'file_note'),
+    (TextNoteComment, 'text_note'),
+)
 
 
 @dataclass
@@ -16,8 +26,9 @@ class ReportThread:
 
     @property
     def emails(self) -> list[str]:
+        # Spammers are never offered a reply
         return list(dict.fromkeys(message.email for message in [self.head, *self.comments]
-                                  if message.email))
+                                  if message.email and message.censored_at is None))
 
     @property
     def is_approval(self) -> bool:
@@ -35,12 +46,22 @@ class ReportThread:
     def is_text_note(self) -> bool:
         return isinstance(self.head, TextNote)
 
+    @property
+    def is_censored(self) -> bool:
+        return self.head.censored_at is not None
 
-def get_report_threads(website: Website) -> list[ReportThread]:
-    heads = list(Issue.objects.filter(website=website).prefetch_related('comments__user')) \
-        + list(Approval.objects.filter(website=website).prefetch_related('comments__user')) \
-        + list(FileNote.objects.filter(website=website).prefetch_related('comments__user')) \
-        + list(TextNote.objects.filter(website=website).prefetch_related('comments__user'))
+
+def get_report_threads(website: Website, include_censored: bool = False
+                       ) -> list[ReportThread]:
+    heads = []
+    for head_class, comment_class in ((Issue, IssueComment), (Approval, ApprovalComment),
+                                      (FileNote, FileNoteComment), (TextNote, TextNoteComment)):
+        heads_query = head_class.objects.filter(website=website)
+        comments_query = comment_class.objects.select_related('user')
+        if not include_censored:
+            heads_query = heads_query.filter(censored_at__isnull=True)
+            comments_query = comments_query.filter(censored_at__isnull=True)
+        heads += list(heads_query.prefetch_related(Prefetch('comments', queryset=comments_query)))
     heads.sort(key=lambda head: head.created_at, reverse=True)
 
     return [ReportThread(head=head,

@@ -11,11 +11,12 @@ from attaching.models import FileNote, FileNoteComment, FileNoteModeration, Text
     TextNoteComment, TextNoteModeration
 from attaching.public_model import NoteTtl
 from attaching.public_service import attaching_extract_text_note
-from core.models.base_models import BaseUserReport
+from core.models.base_models import BaseComment, BaseUserReport
 from core.utils.telegram_utils import TelegramTopic, send_telegram_alert
 from front.models import Approval, ApprovalComment, ApprovalModeration, Issue, IssueComment, \
     IssueModeration, Message
-from front.services.card.report_thread_service import ReportThread
+from front.services.card.report_thread_service import COMMENT_CLASS_AND_HEAD_FIELDS, \
+    ReportThread
 from front.services.messaging.messaging_service import get_or_create_report_conversation, \
     send_message
 from registry.models import Church, Website
@@ -44,10 +45,13 @@ class NewReportError(Exception):
         super().__init__(message)
 
 
-def get_thread_head(website: Website, head_uuid: UUID | str
+def get_thread_head(website: Website, head_uuid: UUID | str, include_censored: bool = False
                     ) -> Issue | Approval | FileNote | TextNote:
     for head_class in (Issue, Approval, FileNote, TextNote):
-        head = head_class.objects.filter(uuid=head_uuid, website=website).first()
+        query = head_class.objects.filter(uuid=head_uuid, website=website)
+        if not include_censored:
+            query = query.filter(censored_at__isnull=True)
+        head = query.first()
         if head:
             return head
 
@@ -230,7 +234,8 @@ def add_necessary_moderation(website: Website, head: Issue | Approval | FileNote
 
 def reply_by_email(request: HttpRequest, head: Issue | Approval | FileNote | TextNote,
                    content: str, emails: list[str]) -> list[Message]:
-    thread = ReportThread(head=head, comments=list(head.comments.order_by('created_at')))
+    thread = ReportThread(head=head, comments=list(
+        head.comments.filter(censored_at__isnull=True).order_by('created_at')))
     place = get_report_place(request, head)
 
     messages = []
@@ -306,6 +311,47 @@ def unsolve_issue(issue: Issue):
     for moderation in issue.moderations.filter(status=ModerationStatus.VALIDATED):
         moderation.status = ModerationStatus.TO_VALIDATE
         moderation.save()
+
+
+#################
+# CENSOR REPORT #
+#################
+
+def get_censorable_report(website: Website, report_uuid: UUID | str
+                          ) -> Issue | Approval | FileNote | TextNote | BaseComment:
+    try:
+        return get_thread_head(website, report_uuid, include_censored=True)
+    except NewReportError:
+        pass
+
+    for comment_class, head_field in COMMENT_CLASS_AND_HEAD_FIELDS:
+        comment = comment_class.objects.filter(
+            uuid=report_uuid, **{f'{head_field}__website': website}).first()
+        if comment:
+            return comment
+
+    raise NewReportError(404, f'Report {report_uuid} does not exist')
+
+
+def censor_report(report: Issue | Approval | FileNote | TextNote | BaseComment):
+    if report.censored_at is None:
+        report.censored_at = timezone.now()
+        report.save()
+
+    # A comment moderation covers every comment of the thread, some may still need a look
+    if isinstance(report, BaseComment):
+        return
+
+    # Censoring is the moderation decision, so the thread leaves the moderation queue
+    for moderation in report.moderations.exclude(status=ModerationStatus.VALIDATED):
+        moderation.status = ModerationStatus.VALIDATED
+        moderation.save()
+
+
+def uncensor_report(report: Issue | Approval | FileNote | TextNote | BaseComment):
+    if report.censored_at is not None:
+        report.censored_at = None
+        report.save()
 
 
 ##################
@@ -422,14 +468,15 @@ def convert_issue_to_text_note(issue: Issue, ttl: NoteTtl) -> TextNote:
 ##################
 
 def get_count_and_label(website: Website):
-    # Filtered in Python to reuse the prefetched issues
-    issues = website.issues.all()
+    # Filtered in Python to reuse the prefetched issues and approvals
+    issues = [issue for issue in website.issues.all() if issue.censored_at is None]
+    approvals = [approval for approval in website.approvals.all() if approval.censored_at is None]
     # A solved issue means the data is now right
     solved_issue_count = sum(1 for issue in issues if issue.solved_at is not None)
 
     count_and_label = []
     for count, label, singular_tooltip, plural_tooltip in [
-        (len(website.approvals.all()) + solved_issue_count, '👍', 'avis positif', 'avis positifs'),
+        (len(approvals) + solved_issue_count, '👍', 'avis positif', 'avis positifs'),
         (len(issues) - solved_issue_count, '👎', 'erreur signalée', 'erreurs signalées'),
     ]:
         if count:
