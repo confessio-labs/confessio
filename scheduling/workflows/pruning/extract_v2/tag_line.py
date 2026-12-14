@@ -1,3 +1,4 @@
+import re
 from typing import Set
 
 from scheduling.workflows.pruning.extract_v2.models import Temporal, EventMention
@@ -52,6 +53,10 @@ SCHEDULES_REGEX = [
     r'\dh:',
     r'\d\dh:',
 ]
+
+# Searched apart from SCHEDULES_REGEX, since has_any_of_words strips '.'. Hours 6-23 and minutes
+# multiple of 5 keep dates ("23.12") and Bible verses ("Jn 1, 6-8.19-28") out.
+SCHEDULES_DOTTED_TIME_REGEX = re.compile(r'(?<![\d.\-])(0?[6-9]|1\d|2[0-3])\.[0-5][05](?!\.?\d)')
 
 SCHEDULES_EXPR = [
     'rendez-vous',
@@ -167,7 +172,8 @@ def is_confession_hold_mentions(content: str):
 
 
 def is_schedule_description(content: str):
-    return has_any_of_words(content, SCHEDULES_MENTIONS, SCHEDULES_EXPR, SCHEDULES_REGEX)
+    return has_any_of_words(content, SCHEDULES_MENTIONS, SCHEDULES_EXPR, SCHEDULES_REGEX) \
+        or SCHEDULES_DOTTED_TIME_REGEX.search(content) is not None
 
 
 def is_date_description(content: str):

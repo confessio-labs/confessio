@@ -43,6 +43,8 @@ class MyTestCase(unittest.TestCase):
             'bjmm',
             'paroissesaintpauldelalys',
             'penitentielle',
+            'heure-avec-point',
+            'reference-biblique',
         ]
 
     def test_extract(self):
