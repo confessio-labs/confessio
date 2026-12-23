@@ -46,6 +46,7 @@ CONFESSIONS_OR_SCHEDULES_MENTIONS = [
     'feuille',
     'annonces',
     'actualites',
+    'publications',
 ]
 
 IGNORED_EXTENSIONS = [
@@ -178,6 +179,10 @@ def get_a_tags(element: el) -> list[el.Tag]:
     return a_tags
 
 
+def is_pdf_link(url_parsed: ParseResult) -> bool:
+    return url_parsed.scheme in ['http', 'https'] and url_parsed.path.lower().endswith('.pdf')
+
+
 def get_links(element: el, home_url: str, aliases_domains: set[str],
               forbidden_outer_paths: set[str],
               path_redirection: dict[str, str],
@@ -202,13 +207,15 @@ def get_links(element: el, home_url: str, aliases_domains: set[str],
             full_url = replace_scheme_and_hostname(url_parsed, new_url=home_url)
             url_parsed = urlparse(full_url)
 
-        # We ignore external links (ex: facebook page...)
-        if not is_internal_link(full_url, url_parsed, aliases_domains):
+        # We ignore external links (ex: facebook page...), except PDFs: parish websites often host
+        # them elsewhere (diocese, CMS storage, assets subdomain)
+        is_internal = is_internal_link(full_url, url_parsed, aliases_domains)
+        if not is_internal and not is_pdf_link(url_parsed):
             continue
 
         # We ignore forbidden paths and their children
-        if is_forbidden(url_parsed, home_url, forbidden_outer_paths, path_redirection,
-                        forbidden_paths):
+        if is_forbidden(url_parsed, home_url, forbidden_outer_paths if is_internal else set(),
+                        path_redirection, forbidden_paths):
             continue
 
         full_url = get_clean_full_url(full_url, keep_trailing_slash=True)
