@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.html import linebreaks
+from django.utils.html import escape, linebreaks
 
 from attaching.models import TextNote
 from attaching.public_model import NoteTtl
@@ -72,8 +72,13 @@ def get_text_note_html(text_note: TextNote) -> str:
 
 
 def get_text_note_html_with_header(text_note: TextNote) -> str:
-    # the note may not say it is about confessions, and would be dropped before the LLM
-    return f'<p>Confessions</p>\n{get_text_note_html(text_note)}'
+    # the note may not say it is about confessions nor name its church: it would be dropped by the
+    # pruning, or parsed without church_id
+    header = 'Précision sur les horaires de confessions'
+    if text_note.church:
+        header += f" laissée pour l'église : {text_note.church.get_desc()}"
+
+    return f'<p>{escape(header)}</p>\n{get_text_note_html(text_note)}'
 
 
 def too_many_recent_text_notes() -> bool:
