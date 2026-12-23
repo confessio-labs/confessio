@@ -12,7 +12,9 @@ import hashlib
 import re
 from dataclasses import dataclass
 from email.utils import getaddresses, parseaddr
+from enum import StrEnum
 from html import escape
+from typing import assert_never
 
 from django.utils.html import urlize
 from unidecode import unidecode
@@ -62,11 +64,19 @@ class ReportPlace:
     url: str
 
 
+class ReportType(StrEnum):
+    ISSUE = 'issue'
+    APPROVAL = 'approval'
+    FILE_NOTE = 'file_note'
+    TEXT_NOTE = 'text_note'
+    COMMENT = 'comment'
+
+
 @dataclass(frozen=True)
 class ReportQuote:
     reported_on: str  # already formatted for display
     body: str
-    is_photo: bool = False
+    report_type: ReportType
 
 
 @dataclass(frozen=True)
@@ -154,21 +164,39 @@ def build_report_place(name: str, article: str, noun: str, url: str) -> ReportPl
     return ReportPlace(f'{article}{noun} ', name, url)
 
 
-def build_report_reply_bodies(author: str, place: ReportPlace, reply: str,
-                              quotes: list[ReportQuote], is_photo: bool = False
-                              ) -> tuple[str, str]:
+def get_report_reply_subject(report_type: ReportType) -> str:
+    """What the reply is about, up to the name of the place."""
+    match report_type:
+        case ReportType.FILE_NOTE:
+            return 'la photo que vous avez ajoutée pour'
+        case ReportType.ISSUE | ReportType.APPROVAL | ReportType.TEXT_NOTE | ReportType.COMMENT:
+            return 'votre commentaire sur'
+        case _:
+            assert_never(report_type)
+
+
+def get_report_noun(report_type: ReportType) -> str:
+    match report_type:
+        case ReportType.FILE_NOTE:
+            return 'photo'
+        case ReportType.ISSUE | ReportType.APPROVAL | ReportType.TEXT_NOTE | ReportType.COMMENT:
+            return 'commentaire'
+        case _:
+            assert_never(report_type)
+
+
+def build_report_reply_bodies(author: str, place: ReportPlace, report_type: ReportType,
+                              reply: str, quotes: list[ReportQuote]) -> tuple[str, str]:
     """The mail answering a report, text part first, HTML part second.
 
     The text part is also what the conversation stores, so it has to stand on its own.
     """
-    subject = 'la photo que vous avez ajoutée pour' if is_photo else 'votre commentaire sur'
-    intro = f'{author} a répondu à {subject} {place.article}'
+    intro = f'{author} a répondu à {get_report_reply_subject(report_type)} {place.article}'
     text_parts = [f'{intro}{place.name} ({place.url}) :', reply]
     html = (f'<p>{escape(intro)}<a href="{escape(place.url, quote=True)}">'
             f'{escape(place.name)}</a> :</p>{html_paragraphs(reply)}')
     for quote in quotes:
-        noun = 'photo' if quote.is_photo else 'commentaire'
-        attribution = f'Votre {noun} du {quote.reported_on} :'
+        attribution = f'Votre {get_report_noun(quote.report_type)} du {quote.reported_on} :'
         text_parts.append(f'{attribution}\n« {quote.body} »')
         html += (f'<p style="{ATTRIBUTION_STYLE}">{escape(attribution)}</p>'
                  f'<blockquote style="{QUOTE_STYLE}">{html_paragraphs(quote.body)}</blockquote>')

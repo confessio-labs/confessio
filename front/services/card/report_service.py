@@ -1,5 +1,6 @@
 from datetime import datetime
 from enum import StrEnum
+from typing import assert_never
 from uuid import UUID
 
 from django.db import transaction
@@ -22,8 +23,8 @@ from front.services.messaging.messaging_service import get_or_create_report_conv
 from registry.models import Church, Website
 from registry.models.base_moderation_models import ModerationStatus
 from core.services.admin_email_service import send_email_to_admin
-from front.utils.messaging_utils import ReportPlace, ReportQuote, build_report_place, \
-    build_report_reply_bodies
+from front.utils.messaging_utils import ReportPlace, ReportQuote, ReportType, \
+    build_report_place, build_report_reply_bodies
 from front.utils.web_utils import clean_email, find_error_in_email, find_error_in_js_check, \
     get_user_user_agent_and_ip, is_staff_user
 
@@ -252,10 +253,10 @@ def reply_by_email(request: HttpRequest, head: Issue | Approval | FileNote | Tex
             f'Votre retour sur Confessio sur {(head.church or head.website).name}')
         quotes = get_report_quotes(thread, email)
         body, body_html = build_report_reply_bodies(
-            request.user.first_name or request.user.username, place, content,
+            request.user.first_name or request.user.username, place, quotes[-1].report_type,
+            content,
             # Later mails carry the first one in their history, quotes included
-            quotes if created else [],
-            is_photo=quotes[-1].is_photo)
+            quotes if created else [])
         messages.append(send_message(request, conversation, body, request.user,
                                      body_html=body_html))
 
@@ -276,8 +277,24 @@ def get_report_place(request: HttpRequest, head: Issue | Approval | FileNote | T
 
 def get_report_quotes(thread: ReportThread, email: str) -> list[ReportQuote]:
     return [ReportQuote(timezone.localtime(message.created_at).strftime('%d/%m/%Y'),
-                        get_report_body(message), is_photo=isinstance(message, FileNote))
+                        get_report_body(message), get_report_type(message))
             for message in [thread.head, *thread.comments] if message.email == email]
+
+
+def get_report_type(message: Issue | Approval | FileNote | TextNote | BaseComment) -> ReportType:
+    match message:
+        case Issue():
+            return ReportType.ISSUE
+        case Approval():
+            return ReportType.APPROVAL
+        case FileNote():
+            return ReportType.FILE_NOTE
+        case TextNote():
+            return ReportType.TEXT_NOTE
+        case BaseComment():
+            return ReportType.COMMENT
+        case _:
+            assert_never(message)
 
 
 def get_report_body(message: BaseUserReport) -> str:
