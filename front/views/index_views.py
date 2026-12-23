@@ -17,6 +17,7 @@ from attaching.public_service import attaching_upload_file_note, \
     attaching_add_text_note, attaching_extract_text_note, \
     attaching_find_error_in_text_note_content
 from attaching.models import TextNote
+from crawling.public_service import crawling_forbid_page
 from fetching.models import OClocherOrganization
 from front.models import Issue
 from front.services.card.report_service import get_count_and_label, new_report, NewReportError, \
@@ -54,6 +55,7 @@ def render_map(request, center,
                welcome_message: str | None, display_quick_search_cities: bool):
     upload_success = extract_bool('upload_success', request)
     text_note_success = extract_bool('text_note_success', request)
+    forbid_page_success = extract_bool('forbid_page_success', request)
     upload_error_message = request.GET.get('upload_error_message', None)
     if success_message is None and upload_success:
         success_message = "L'image a été chargée avec succès ! " \
@@ -61,6 +63,8 @@ def render_map(request, center,
     if success_message is None and text_note_success:
         success_message = "Le texte a été ajouté avec succès ! " \
                           "Il sera analysé dans les deux minutes."
+    if success_message is None and forbid_page_success:
+        success_message = "La page a été interdite, un nouveau crawl du site est lancé."
 
     # We get all websites and their churches
     websites_by_uuid = {}
@@ -563,6 +567,23 @@ def website_add_text_note(request, website_uuid: str):
             'text_note_success': not error_message,
             'upload_error_message': error_message or '',
         })
+
+
+@require_POST
+def website_forbid_page(request, website_uuid: str):
+    if not is_staff_user(request):
+        return HttpResponseForbidden()
+
+    try:
+        website = Website.objects.get(uuid=website_uuid)
+    except Website.DoesNotExist:
+        return HttpResponseNotFound("Website does not exist with this uuid")
+
+    if not crawling_forbid_page(website, request.POST.get('url', '')):
+        return HttpResponseBadRequest("This page can not be forbidden")
+
+    return redirect_with_url_params("website_view", website_uuid=website_uuid,
+                                    query_params={'forbid_page_success': True})
 
 
 @require_POST

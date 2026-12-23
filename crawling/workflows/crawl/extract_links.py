@@ -9,7 +9,7 @@ from crawling.workflows.download.download_content import get_url_redirection
 from scheduling.utils.string_search import has_any_of_words
 from crawling.utils.string_utils import remove_unsafe_chars
 from crawling.utils.url_utils import is_internal_link, get_clean_full_url, \
-    replace_scheme_and_hostname, get_path, MAX_URL_LENGTH
+    replace_scheme_and_hostname, get_full_path, get_path, MAX_URL_LENGTH
 
 CONFESSIONS_OR_SCHEDULES_MENTIONS = [
     'confession',
@@ -110,8 +110,11 @@ def is_forbidden(url_parsed: ParseResult, home_url: str, forbidden_outer_paths: 
                  path_redirection: dict[str, str], forbidden_paths: set[str]) -> bool:
     url_path = str(url_parsed.path)
     url_full_path = f"{url_path}?{url_parsed.query}" if url_parsed.query else ''
+    # Scrapings are stored with their cleaned url, so forbidden paths often come from it
+    cleaned_full_path = get_full_path(clean_url_query(url_parsed))
     for forbidden_path in forbidden_paths:
-        if url_path.startswith(forbidden_path) or url_full_path.startswith(forbidden_path):
+        if any(path.startswith(forbidden_path)
+               for path in (url_path, url_full_path, cleaned_full_path)):
             return True
 
     considered_paths = [url_path] + ([url_full_path] if url_full_path else [])

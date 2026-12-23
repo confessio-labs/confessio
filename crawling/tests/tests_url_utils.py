@@ -1,6 +1,7 @@
 import unittest
 
-from crawling.utils.url_utils import path_key, select_next_link_to_visit
+from crawling.utils.url_utils import get_forbiddable_path, path_key, \
+    select_next_link_to_visit
 
 
 class TestPathKey(unittest.TestCase):
@@ -9,6 +10,32 @@ class TestPathKey(unittest.TestCase):
 
     def test_query_string_is_ignored(self):
         self.assertEqual(path_key('https://ex.com/a/?pays=NL'), path_key('https://ex.com/a'))
+
+
+class TestGetForbiddablePath(unittest.TestCase):
+    @staticmethod
+    def get_fixtures():
+        return [
+            (('https://ex.com/horaires', 'https://ex.com'), '/horaires'),
+            (('https://ex.com/horaires/', 'https://ex.com/'), '/horaires/'),
+            (('https://ex.com/?page_id=12', 'https://ex.com'), '/?page_id=12'),
+            (('https://ex.com?page_id=12', 'https://ex.com'), '/?page_id=12'),
+            (('https://www.ex.com/horaires', 'https://ex.com'), '/horaires'),
+            (('https://ex.com/paroisse/horaires', 'https://ex.com/paroisse'),
+             '/paroisse/horaires'),
+            (('https://ex.com', 'https://ex.com'), None),
+            (('https://ex.com/', 'https://ex.com'), None),
+            (('https://ex.com/paroisse', 'https://ex.com/paroisse'), None),
+            (('https://ex.com/paroisse/', 'https://ex.com/paroisse'), None),
+            (('https://ex.com/par', 'https://ex.com/paroisse'), None),
+            (('https://calendar.google.com/calendar/ical', 'https://ex.com'), None),
+            (('', 'https://ex.com'), None),
+        ]
+
+    def test_get_forbiddable_path(self):
+        for (url, home_url), expected in self.get_fixtures():
+            with self.subTest(url=url, home_url=home_url):
+                self.assertEqual(get_forbiddable_path(url, home_url), expected)
 
 
 class TestSelectNextLinkToVisit(unittest.TestCase):

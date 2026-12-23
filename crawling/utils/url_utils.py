@@ -26,6 +26,18 @@ def get_full_path(url):
     return url_parsed.path
 
 
+def get_forbiddable_path(url: str, home_url: str) -> str | None:
+    if not have_similar_domain(url, home_url):
+        return None
+
+    path = get_full_path(url)
+    # Forbidden paths match by prefix: this one would forbid the home page, hence the whole website
+    if f"{get_path(home_url).rstrip('/')}/".startswith(path):
+        return None
+
+    return path
+
+
 def path_key(url: str) -> str:
     # group query-param variants of the same page; treat /a and /a/ as one path
     return get_path(url).rstrip('/')

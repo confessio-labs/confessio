@@ -2,8 +2,9 @@ import json
 import os
 import unittest
 from unittest.mock import patch
+from urllib.parse import urlparse
 
-from crawling.workflows.crawl.extract_links import might_be_confession_link, \
+from crawling.workflows.crawl.extract_links import is_forbidden, might_be_confession_link, \
     parse_content_links
 from crawling.workflows.download.download_content import get_domain
 
@@ -50,6 +51,30 @@ class TestExtractLinks(unittest.TestCase):
         for (path, text), expected in self.get_confession_link_fixtures():
             with self.subTest(path=path, text=text):
                 self.assertEqual(expected, might_be_confession_link(path, text))
+
+    @staticmethod
+    def get_forbidden_path_fixtures():
+        return [
+            (('/horaires', '/horaires'), True),
+            (('/horaires?share=twitter', '/horaires'), True),
+            (('/horaires/noel', '/horaires'), True),
+            (('/horaires-messes', '/horaires'), True),
+            (('/infos/horaires', '/horaires'), False),
+            (('/?page_id=12', '/?page_id=12'), True),
+            (('?page_id=12', '/?page_id=12'), True),
+            (('/?page_id=12&share=twitter', '/?page_id=12'), True),
+            (('/?share=twitter&page_id=12', '/?page_id=12'), True),
+            (('/?page_id=34', '/?page_id=12'), False),
+            (('/agenda?lieu=saint%20jean', '/agenda?lieu=saint+jean'), True),
+            (('/agenda?lieu=saint%20jean', '/agenda?lieu=saint%20jean'), True),
+        ]
+
+    def test_is_forbidden_by_forbidden_paths(self):
+        for (link, forbidden_path), expected in self.get_forbidden_path_fixtures():
+            with self.subTest(link=link, forbidden_path=forbidden_path):
+                url_parsed = urlparse(f'https://ex.com{link}')
+                self.assertEqual(expected, is_forbidden(url_parsed, 'https://ex.com', set(), {},
+                                                        {forbidden_path}))
 
 
 if __name__ == '__main__':

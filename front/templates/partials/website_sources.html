@@ -13,6 +13,16 @@
                     {% with scraping_counter=parsings_and_prunings.all_scrapings_by_parsing_uuid|get_item:parsing.uuid|length %}
                         {% if scraping_counter > 1 %}<span><small class="text-muted">(et {{ scraping_counter|subtract:1 }} autres pages)</small></span>{% endif %}
                     {% endwith %}
+                    {% if request|is_staff %}
+                        {% with all_scrapings=parsings_and_prunings.all_scrapings_by_parsing_uuid|get_item:parsing.uuid %}
+                            {% for page in all_scrapings %}
+                                <div class="small">
+                                    {% if all_scrapings|length > 1 %}<a href="{{ page.url }}">{{ page.url }}</a>{% endif %}
+                                    {% display_forbid_page_button page.url website request %}
+                                </div>
+                            {% endfor %}
+                        {% endwith %}
+                    {% endif %}
                 </div>
             {% elif parsings_and_prunings.text_note_by_parsing_uuid|get_item:parsing.uuid %}
                 <div class="col-md-9 lead">
@@ -107,7 +117,7 @@
     <div class="margin-left-indent">
         <h5>Empty sources</h5>
         {% for scraping in empty_sources.scrapings %}
-            <div>Scraping <a href="{{ scraping.url }}">{{ scraping.url }}</a></div>
+            <div>Scraping <a href="{{ scraping.url }}">{{ scraping.url }}</a> {% display_forbid_page_button scraping.url website request %}</div>
             {% for pruning in empty_sources.prunings_by_scraping_uuid|get_item:scraping.uuid %}
                 <div class="margin-left-indent">
                     <div class="row">

@@ -8,6 +8,7 @@ from django.template.loader import render_to_string
 from attaching.models import FileNote, TextNote
 from attaching.public_service import attaching_get_file_note_public_url, \
     attaching_get_new_file_note_moderation, attaching_get_new_text_note_moderation
+from crawling.utils.url_utils import get_forbiddable_path
 from front.services.card.church_color_service import get_color_of_nullable_church
 from front.services.search.map_service import (get_map_with_single_location,
                                                get_map_with_multiple_locations,
@@ -138,6 +139,22 @@ def display_text_note(text_note: TextNote, request, show_moderation: bool = True
         if show_moderation else None,
         'request': request,
     })
+
+
+@register.simple_tag
+def display_forbid_page_button(url: str, website: Website, request) -> str:
+    if not is_staff_user(request):
+        return ''
+
+    path = get_forbiddable_path(url, website.home_url)
+    if path is None:
+        return ''
+
+    return render_to_string('displays/forbid_page_button_display.html', {
+        'url': url,
+        'path': path,
+        'website': website,
+    }, request=request)
 
 
 @register.simple_tag
