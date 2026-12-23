@@ -1,5 +1,6 @@
 from datetime import datetime
 from enum import StrEnum
+from typing import assert_never
 from uuid import UUID
 
 from django.db import transaction
@@ -250,10 +251,12 @@ def reply_by_email(request: HttpRequest, head: Issue | Approval | FileNote | Tex
         conversation, created = get_or_create_report_conversation(
             get_thread_type(head), head, email,
             f'Votre retour sur Confessio sur {(head.church or head.website).name}')
-        # Later mails carry the first one in their history, quotes included
-        quotes = get_report_quotes(thread, email) if created else []
+        reports = [report for report in [thread.head, *thread.comments] if report.email == email]
+        subject, _ = get_report_wording(reports[-1])
         body, body_html = build_report_reply_bodies(
-            request.user.first_name or request.user.username, place, content, quotes)
+            request.user.first_name or request.user.username, place, subject, content,
+            # Later mails carry the first one in their history, quotes included
+            get_report_quotes(reports) if created else [])
         messages.append(send_message(request, conversation, body, request.user,
                                      body_html=body_html))
 
@@ -272,10 +275,25 @@ def get_report_place(request: HttpRequest, head: Issue | Approval | FileNote | T
     return build_report_place(head.website.name, 'la ', 'paroisse', website_url)
 
 
-def get_report_quotes(thread: ReportThread, email: str) -> list[ReportQuote]:
-    return [ReportQuote(timezone.localtime(message.created_at).strftime('%d/%m/%Y'),
-                        get_report_body(message))
-            for message in [thread.head, *thread.comments] if message.email == email]
+def get_report_quotes(reports: list[BaseUserReport]) -> list[ReportQuote]:
+    quotes = []
+    for report in reports:
+        _, noun = get_report_wording(report)
+        reported_on = timezone.localtime(report.created_at).strftime('%d/%m/%Y')
+        quotes.append(ReportQuote(reported_on, get_report_body(report), noun))
+    return quotes
+
+
+def get_report_wording(report: Issue | Approval | FileNote | TextNote | BaseComment
+                       ) -> tuple[str, str]:
+    """Return (what the reply answers, up to the place name; noun introducing the quote)."""
+    match report:
+        case FileNote():
+            return 'la photo que vous avez ajoutée pour', 'photo'
+        case Issue() | Approval() | TextNote() | BaseComment():
+            return 'votre commentaire sur', 'commentaire'
+        case _:
+            assert_never(report)
 
 
 def get_report_body(message: BaseUserReport) -> str:

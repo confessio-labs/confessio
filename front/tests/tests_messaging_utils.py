@@ -270,8 +270,9 @@ class BuildReportReplyBodiesTests(unittest.TestCase):
     PLACE = ReportPlace('la ', 'paroisse Chatou', 'https://confessio.fr/paroisse/1')
 
     def test_reply_with_quote(self):
-        text, html = build_report_reply_bodies('Anne', self.PLACE, 'Merci !',
-                                               [ReportQuote('25/11/2026', "C'est faux")])
+        text, html = build_report_reply_bodies(
+            'Anne', self.PLACE, 'votre commentaire sur', 'Merci !',
+            [ReportQuote('25/11/2026', "C'est faux", 'commentaire')])
         self.assertEqual('Anne a répondu à votre commentaire sur la paroisse Chatou '
                          '(https://confessio.fr/paroisse/1) :\n\nMerci !\n\n'
                          "Votre commentaire du 25/11/2026 :\n« C'est faux »", text)
@@ -280,14 +281,36 @@ class BuildReportReplyBodiesTests(unittest.TestCase):
         self.assertIn('<p>Merci !</p>', html)
         self.assertIn('<p>C&#x27;est faux</p></blockquote>', html)
 
+    def test_reply_to_a_photo(self):
+        text, html = build_report_reply_bodies(
+            'Anne', self.PLACE, 'la photo que vous avez ajoutée pour', 'Merci !',
+            [ReportQuote('25/11/2026', 'Photo ajoutée', 'photo')])
+        self.assertEqual('Anne a répondu à la photo que vous avez ajoutée pour la paroisse Chatou '
+                         '(https://confessio.fr/paroisse/1) :\n\nMerci !\n\n'
+                         'Votre photo du 25/11/2026 :\n« Photo ajoutée »', text)
+        self.assertIn('Anne a répondu à la photo que vous avez ajoutée pour la <a', html)
+        self.assertIn('Votre photo du 25/11/2026 :', html)
+
+    def test_reply_to_a_comment_following_a_photo(self):
+        bodies = build_report_reply_bodies(
+            'Anne', self.PLACE, 'votre commentaire sur', 'Merci !',
+            [ReportQuote('25/11/2026', 'Photo ajoutée', 'photo'),
+             ReportQuote('26/11/2026', 'Une précision', 'commentaire')])
+        for body in bodies:
+            self.assertIn('Anne a répondu à votre commentaire sur la ', body)
+            self.assertIn('Votre photo du 25/11/2026 :', body)
+            self.assertIn('Votre commentaire du 26/11/2026 :', body)
+
     def test_reply_without_quote(self):
-        text, html = build_report_reply_bodies('Anne', self.PLACE, 'Merci !', [])
+        text, html = build_report_reply_bodies(
+            'Anne', self.PLACE, 'votre commentaire sur', 'Merci !', [])
         self.assertTrue(text.endswith('\n\nMerci !'))
         self.assertNotIn('<blockquote', html)
 
     def test_everything_is_escaped(self):
-        _, html = build_report_reply_bodies('<b>', ReportPlace('la ', '<i>', HOME), '<u>',
-                                            [ReportQuote('25/11/2026', '<script>')])
+        _, html = build_report_reply_bodies('<b>', ReportPlace('la ', '<i>', HOME),
+                                            'votre commentaire sur', '<u>',
+                                            [ReportQuote('25/11/2026', '<script>', 'commentaire')])
         for tag in ('<b>', '<i>', '<u>', '<script>'):
             self.assertNotIn(tag, html)
 
