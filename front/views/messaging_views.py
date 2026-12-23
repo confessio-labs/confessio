@@ -4,8 +4,9 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from front.models import Conversation, MessageImage
+from front.models import Conversation, Message, MessageImage
 from front.services.messaging.messaging_service import read_image_attachments, send_message
+from front.services.pending_moderation_service import validate_pending_moderations
 from front.utils.messaging_utils import find_error_in_outbound_images
 
 # The sidebar has neither scrolling nor pagination: cap the list to the most recent ones.
@@ -70,7 +71,10 @@ def messaging_message(request, conversation_uuid):
     if error:
         return HttpResponseBadRequest(error)
 
-    send_message(request, conversation, text, request.user, images)
+    message = send_message(request, conversation, text, request.user, images)
+    # A failed send leaves the correspondent without an answer
+    if request.POST.get('validate_moderation') and message.status != Message.Status.FAILED:
+        validate_pending_moderations(conversation, request.user)
     return redirect('messaging_view', conversation_uuid=conversation.uuid)
 
 

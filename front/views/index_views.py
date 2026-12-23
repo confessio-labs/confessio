@@ -40,6 +40,7 @@ from front.services.search.stat_service import new_search_hit
 from front.utils.web_utils import clean_email, find_error_in_email, find_error_in_js_check, \
     redirect_with_url_params, is_staff_user
 from registry.models import Website, Diocese, Church, City
+from registry.models.base_moderation_models import ModerationStatus
 from registry.utils.string_utils import lower_first, city_and_prefix
 from scheduling.public_service import scheduling_get_indexed_scheduling, \
     scheduling_get_scheduling_sources, scheduling_get_scheduling_primary_sources
@@ -155,6 +156,13 @@ def render_map(request, center,
     if report_threads and is_staff_user(request):
         head_moderations_by_thread_uuid, comment_moderations_by_thread_uuid = \
             get_moderations_by_thread_uuid(report_threads)
+    pending_moderation_thread_uuids = {
+        thread_uuid
+        for moderations_by_thread_uuid in (head_moderations_by_thread_uuid,
+                                           comment_moderations_by_thread_uuid)
+        for thread_uuid, moderations in moderations_by_thread_uuid.items()
+        if any(m.status != ModerationStatus.VALIDATED for m in moderations)
+    }
 
     return render(request, 'pages/index.html', {
         'h1_title': h1_title,
@@ -186,6 +194,7 @@ def render_map(request, center,
         'report_threads': report_threads,
         'head_moderations_by_thread_uuid': head_moderations_by_thread_uuid,
         'comment_moderations_by_thread_uuid': comment_moderations_by_thread_uuid,
+        'pending_moderation_thread_uuids': pending_moderation_thread_uuids,
         'upload_error_message': upload_error_message,
         'scheduling_moderation_by_website': scheduling_moderation_by_website,
         'crawling_moderation_by_website': crawling_moderation_by_website,
