@@ -108,7 +108,7 @@
     <div class="margin-left-indent">
         <h5>Empty sources</h5>
         {% for scraping in empty_sources.scrapings %}
-            <div>Scraping <a href="{{ scraping.url }}">{{ scraping.url }}</a> {% if request|is_staff %}{% display_forbid_page_button scraping.url website request %}{% endif %}</div>
+            <div>Scraping <a href="{{ scraping.url }}">{{ scraping.url }}</a> {% display_forbid_page_button scraping.url website request %}</div>
             {% for pruning in empty_sources.prunings_by_scraping_uuid|get_item:scraping.uuid %}
                 <div class="margin-left-indent">
                     <div class="row">
