@@ -4,6 +4,16 @@
 ##
 - name: Install the tile-serving nginx snippet
   block:
+    # Before the snippet, which refers to the log format it declares.
+    - name: Template the tiles log format
+      ansible.builtin.template:
+        src: confessio-tiles-log.conf
+        dest: /etc/nginx/conf.d/{{ app_name }}-tiles-log.conf
+        mode: "0644"
+      become: true
+      notify:
+        - reload nginx
+
     - name: Template the tile-serving nginx snippet
       ansible.builtin.template:
         src: confessio-tiles.conf
@@ -23,11 +33,14 @@
   # A snippet that fails nginx -t must not stay on disk: the running nginx ignores it
   # until the next restart (reboot, certbot renewal), which would then fail.
   rescue:
-    - name: Remove the rejected snippet
+    - name: Remove the rejected snippet and its log format
       ansible.builtin.file:
-        path: /etc/nginx/snippets/{{ app_name }}-tiles.conf
+        path: "{{ item }}"
         state: absent
       become: true
+      loop:
+        - /etc/nginx/snippets/{{ app_name }}-tiles.conf
+        - /etc/nginx/conf.d/{{ app_name }}-tiles-log.conf
 
     - name: Fail with the nginx error
       ansible.builtin.fail:

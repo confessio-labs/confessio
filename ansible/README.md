@@ -196,6 +196,25 @@ Saint-Barthélemy, buffered by ~15 km. It was generated from the Natural Earth 1
 admin-0 countries (`FRA`, `MAF`, `BLM`, `SPM`, `MCO`) with shapely: `unary_union`,
 `buffer(0.15)`, `simplify(0.03)`.
 
+#### Tiles monitoring
+
+nginx writes one JSON line per tile request to `/var/log/nginx/confessio-tiles.log` (duration,
+status, size, no client IP), and the OpenTelemetry collector sends it to Better Stack. The
+duration runs until the last byte is handed to the network, so it includes part of the
+client's connection; small responses (16 KB or less) are the closest to pure server time.
+Status `499` is the client cancelling, for example when the map is moved: not an error.
+
+The dashboard, the alert and the uptime monitor live in Better Stack, not in this repo. The
+monitor expects a `206` on `/tiles/france.pmtiles` with the header `Range: bytes=0-6`.
+
+```shell
+# update the nginx config only, without downloading the archive again
+source .env; export ANSIBLE_CONFIG=ansible/ansible.cfg
+ansible-playbook ansible/prod/tiles_install.yml --tags nginx -K -u ubuntu -i ansible/prod/hosts
+# update the collector only
+ansible-playbook ansible/prod/install.yml --tags otel -K -u ubuntu -i ansible/prod/hosts
+```
+
 ### Restore DB backup
 ```shell
 # SSH to server then grant confessio postgresql superuser privilege

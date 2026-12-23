@@ -5,6 +5,9 @@
 - name: Install OpenTelemetry Collector
   ansible.builtin.include_role:
     name: grafana.grafana.opentelemetry_collector
+    # The tag on a dynamic include does not reach the tasks inside it.
+    apply:
+      tags: otel
   vars:
     otel_collector_version: 0.114.0
     otel_collector_receivers:
@@ -34,6 +37,20 @@
                 enabled: false
               system.filesystem.inodes.usage:
                 enabled: false
+      filelog/tiles:
+        include:
+          - /var/log/nginx/{{ app_name }}-tiles.log
+        operators:
+          - type: json_parser
+            timestamp:
+              parse_from: attributes.time
+              layout_type: gotime
+              layout: "2006-01-02T15:04:05Z07:00"
+          - type: remove
+            field: attributes.time
+          - type: move
+            from: attributes.uri
+            to: body
 
     otel_collector_processors:
       resourcedetection:
@@ -62,3 +79,16 @@
           receivers: [hostmetrics, otlp]
           processors: [resourcedetection, filter/ottl, batch]
           exporters: [otlphttp/betterstack]
+        logs:
+          receivers: [filelog/tiles]
+          processors: [resourcedetection, batch]
+          exporters: [otlphttp/betterstack]
+
+# nginx logs are 0640 www-data:adm
+- name: Let the collector read the nginx logs
+  ansible.builtin.user:
+    name: otel
+    groups: adm
+    append: true
+  become: true
+  notify: restart otel-collector

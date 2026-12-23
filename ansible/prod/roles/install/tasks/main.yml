@@ -8,3 +8,4 @@
 - import_tasks: 04_gunicorn.yml
 - import_tasks: 05_systemd.yml
 - import_tasks: 06_opentelemetry.yml
+  tags: otel

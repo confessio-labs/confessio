@@ -8,4 +8,5 @@
 - import_tasks: 03_assets.yml
 - import_tasks: 04_extract.yml
 - import_tasks: 05_nginx.yml
+  tags: nginx
 - import_tasks: 06_cleanup.yml
