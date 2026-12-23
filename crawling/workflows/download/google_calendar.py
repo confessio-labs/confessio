@@ -9,9 +9,7 @@ from dateutil.rrule import rrulestr
 from icalendar.prop import vRecur
 
 from core.utils.log_utils import info
-from crawling.utils.url_utils import get_domain, MAX_URL_LENGTH
-
-GOOGLE_CALENDAR_HOST = 'calendar.google.com'
+from crawling.utils.url_utils import get_domain, GOOGLE_CALENDAR_HOST, MAX_URL_LENGTH
 
 # Google Calendar API v3. Unlike the ICS host (calendar.google.com), this endpoint is quota-keyed
 # by API key rather than gated by IP reputation, so a flagged server IP is not blocked by the

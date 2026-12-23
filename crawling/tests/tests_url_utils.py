@@ -23,6 +23,8 @@ class TestGetForbiddablePath(unittest.TestCase):
             (('https://www.ex.com/horaires', 'https://ex.com'), '/horaires'),
             (('https://ex.com/paroisse/horaires', 'https://ex.com/paroisse'),
              '/paroisse/horaires'),
+            (('https://diocese.fr/feuille.pdf', 'https://ex.com'), '/feuille.pdf'),
+            (('https://diocese.fr/', 'https://ex.com'), None),
             (('https://ex.com', 'https://ex.com'), None),
             (('https://ex.com/', 'https://ex.com'), None),
             (('https://ex.com/paroisse', 'https://ex.com/paroisse'), None),

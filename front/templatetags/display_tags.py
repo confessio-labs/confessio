@@ -146,13 +146,11 @@ def display_forbid_page_button(url: str, website: Website, request) -> str:
     if not is_staff_user(request):
         return ''
 
-    path = get_forbiddable_path(url, website.home_url)
-    if path is None:
+    if get_forbiddable_path(url, website.home_url) is None:
         return ''
 
     return render_to_string('displays/forbid_page_button_display.html', {
         'url': url,
-        'path': path,
         'website': website,
     }, request=request)
 
