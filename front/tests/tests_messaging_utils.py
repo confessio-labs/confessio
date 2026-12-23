@@ -4,7 +4,7 @@ import unittest
 
 from front.utils.messaging_utils import (MAX_IMAGES_PER_MESSAGE, MAX_IMAGES_SIZE,
                                          MIN_INBOUND_IMAGE_SIZE, HistoryEntry, ImageAttachment,
-                                         ReportPlace, ReportQuote, ReportType,
+                                         ReportPlace, ReportQuote,
                                          append_conversation_footer, build_history_block,
                                          build_history_block_html, build_outbound_bodies,
                                          build_reply_subject, build_report_place,
@@ -270,9 +270,9 @@ class BuildReportReplyBodiesTests(unittest.TestCase):
     PLACE = ReportPlace('la ', 'paroisse Chatou', 'https://confessio.fr/paroisse/1')
 
     def test_reply_with_quote(self):
-        text, html = build_report_reply_bodies('Anne', self.PLACE, ReportType.ISSUE, 'Merci !',
-                                               [ReportQuote('25/11/2026', "C'est faux",
-                                                            ReportType.ISSUE)])
+        text, html = build_report_reply_bodies(
+            'Anne', self.PLACE, 'votre commentaire sur', 'Merci !',
+            [ReportQuote('25/11/2026', "C'est faux", 'commentaire')])
         self.assertEqual('Anne a répondu à votre commentaire sur la paroisse Chatou '
                          '(https://confessio.fr/paroisse/1) :\n\nMerci !\n\n'
                          "Votre commentaire du 25/11/2026 :\n« C'est faux »", text)
@@ -283,8 +283,8 @@ class BuildReportReplyBodiesTests(unittest.TestCase):
 
     def test_reply_to_a_photo(self):
         text, html = build_report_reply_bodies(
-            'Anne', self.PLACE, ReportType.FILE_NOTE, 'Merci !',
-            [ReportQuote('25/11/2026', 'Photo ajoutée', ReportType.FILE_NOTE)])
+            'Anne', self.PLACE, 'la photo que vous avez ajoutée pour', 'Merci !',
+            [ReportQuote('25/11/2026', 'Photo ajoutée', 'photo')])
         self.assertEqual('Anne a répondu à la photo que vous avez ajoutée pour la paroisse Chatou '
                          '(https://confessio.fr/paroisse/1) :\n\nMerci !\n\n'
                          'Votre photo du 25/11/2026 :\n« Photo ajoutée »', text)
@@ -293,32 +293,24 @@ class BuildReportReplyBodiesTests(unittest.TestCase):
 
     def test_reply_to_a_comment_following_a_photo(self):
         bodies = build_report_reply_bodies(
-            'Anne', self.PLACE, ReportType.COMMENT, 'Merci !',
-            [ReportQuote('25/11/2026', 'Photo ajoutée', ReportType.FILE_NOTE),
-             ReportQuote('26/11/2026', 'Une précision', ReportType.COMMENT)])
+            'Anne', self.PLACE, 'votre commentaire sur', 'Merci !',
+            [ReportQuote('25/11/2026', 'Photo ajoutée', 'photo'),
+             ReportQuote('26/11/2026', 'Une précision', 'commentaire')])
         for body in bodies:
             self.assertIn('Anne a répondu à votre commentaire sur la ', body)
             self.assertIn('Votre photo du 25/11/2026 :', body)
             self.assertIn('Votre commentaire du 26/11/2026 :', body)
 
-    def test_every_report_type_has_a_wording(self):
-        for report_type in ReportType:
-            with self.subTest(report_type):
-                text, _ = build_report_reply_bodies(
-                    'Anne', self.PLACE, report_type, 'Merci !',
-                    [ReportQuote('25/11/2026', 'Bonjour', report_type)])
-                self.assertIn('Votre ', text)
-
     def test_reply_without_quote(self):
-        text, html = build_report_reply_bodies('Anne', self.PLACE, ReportType.ISSUE, 'Merci !', [])
+        text, html = build_report_reply_bodies(
+            'Anne', self.PLACE, 'votre commentaire sur', 'Merci !', [])
         self.assertTrue(text.endswith('\n\nMerci !'))
         self.assertNotIn('<blockquote', html)
 
     def test_everything_is_escaped(self):
         _, html = build_report_reply_bodies('<b>', ReportPlace('la ', '<i>', HOME),
-                                            ReportType.ISSUE, '<u>',
-                                            [ReportQuote('25/11/2026', '<script>',
-                                                         ReportType.ISSUE)])
+                                            'votre commentaire sur', '<u>',
+                                            [ReportQuote('25/11/2026', '<script>', 'commentaire')])
         for tag in ('<b>', '<i>', '<u>', '<script>'):
             self.assertNotIn(tag, html)
 
