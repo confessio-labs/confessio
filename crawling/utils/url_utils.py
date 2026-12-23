@@ -5,6 +5,7 @@ from crawling.utils.string_utils import remove_unsafe_chars
 
 
 MAX_URL_LENGTH = 512
+GOOGLE_CALENDAR_HOST = 'calendar.google.com'
 
 
 def get_domain(url):
@@ -24,6 +25,19 @@ def get_full_path(url):
     if url_parsed.query:
         return f"{url_parsed.path if url_parsed.path else '/'}?{url_parsed.query}"
     return url_parsed.path
+
+
+def get_forbiddable_path(url: str, home_url: str) -> str | None:
+    # Embedded calendars are crawled whatever the forbidden paths
+    if get_domain(url) == GOOGLE_CALENDAR_HOST:
+        return None
+
+    path = get_full_path(url)
+    # Forbidden paths match by prefix: this one would forbid the home page, hence the whole website
+    if f"{get_path(home_url).rstrip('/')}/".startswith(path):
+        return None
+
+    return path
 
 
 def path_key(url: str) -> str:

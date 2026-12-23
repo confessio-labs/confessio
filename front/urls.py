@@ -27,6 +27,8 @@ urlpatterns = [
          name='website_upload_image'),
     path('paroisse/<uuid:website_uuid>/add_text_note', views.website_add_text_note,
          name='website_add_text_note'),
+    path('paroisse/<uuid:website_uuid>/forbid_page', views.website_forbid_page,
+         name='website_forbid_page'),
     path('paroisse/<uuid:website_uuid>/issue/<uuid:issue_uuid>/solved',
          views.website_issue_solved, name='website_issue_solved'),
     path('paroisse/<uuid:website_uuid>/issue/<uuid:issue_uuid>/to_text_note',
