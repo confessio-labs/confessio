@@ -280,6 +280,26 @@ class BuildReportReplyBodiesTests(unittest.TestCase):
         self.assertIn('<p>Merci !</p>', html)
         self.assertIn('<p>C&#x27;est faux</p></blockquote>', html)
 
+    def test_reply_to_a_photo(self):
+        text, html = build_report_reply_bodies(
+            'Anne', self.PLACE, 'Merci !',
+            [ReportQuote('25/11/2026', 'Photo ajoutée', is_photo=True)], is_photo=True)
+        self.assertEqual('Anne a répondu à la photo que vous avez ajoutée pour la paroisse Chatou '
+                         '(https://confessio.fr/paroisse/1) :\n\nMerci !\n\n'
+                         'Votre photo du 25/11/2026 :\n« Photo ajoutée »', text)
+        self.assertIn('Anne a répondu à la photo que vous avez ajoutée pour la <a', html)
+        self.assertIn('Votre photo du 25/11/2026 :', html)
+
+    def test_reply_to_a_comment_following_a_photo(self):
+        bodies = build_report_reply_bodies(
+            'Anne', self.PLACE, 'Merci !',
+            [ReportQuote('25/11/2026', 'Photo ajoutée', is_photo=True),
+             ReportQuote('26/11/2026', 'Une précision')])
+        for body in bodies:
+            self.assertIn('Anne a répondu à votre commentaire sur la ', body)
+            self.assertIn('Votre photo du 25/11/2026 :', body)
+            self.assertIn('Votre commentaire du 26/11/2026 :', body)
+
     def test_reply_without_quote(self):
         text, html = build_report_reply_bodies('Anne', self.PLACE, 'Merci !', [])
         self.assertTrue(text.endswith('\n\nMerci !'))

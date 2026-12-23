@@ -66,6 +66,7 @@ class ReportPlace:
 class ReportQuote:
     reported_on: str  # already formatted for display
     body: str
+    is_photo: bool = False
 
 
 @dataclass(frozen=True)
@@ -154,17 +155,20 @@ def build_report_place(name: str, article: str, noun: str, url: str) -> ReportPl
 
 
 def build_report_reply_bodies(author: str, place: ReportPlace, reply: str,
-                              quotes: list[ReportQuote]) -> tuple[str, str]:
+                              quotes: list[ReportQuote], is_photo: bool = False
+                              ) -> tuple[str, str]:
     """The mail answering a report, text part first, HTML part second.
 
     The text part is also what the conversation stores, so it has to stand on its own.
     """
-    intro = f'{author} a répondu à votre commentaire sur {place.article}'
+    subject = 'la photo que vous avez ajoutée pour' if is_photo else 'votre commentaire sur'
+    intro = f'{author} a répondu à {subject} {place.article}'
     text_parts = [f'{intro}{place.name} ({place.url}) :', reply]
     html = (f'<p>{escape(intro)}<a href="{escape(place.url, quote=True)}">'
             f'{escape(place.name)}</a> :</p>{html_paragraphs(reply)}')
     for quote in quotes:
-        attribution = f'Votre commentaire du {quote.reported_on} :'
+        noun = 'photo' if quote.is_photo else 'commentaire'
+        attribution = f'Votre {noun} du {quote.reported_on} :'
         text_parts.append(f'{attribution}\n« {quote.body} »')
         html += (f'<p style="{ATTRIBUTION_STYLE}">{escape(attribution)}</p>'
                  f'<blockquote style="{QUOTE_STYLE}">{html_paragraphs(quote.body)}</blockquote>')

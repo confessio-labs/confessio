@@ -250,10 +250,12 @@ def reply_by_email(request: HttpRequest, head: Issue | Approval | FileNote | Tex
         conversation, created = get_or_create_report_conversation(
             get_thread_type(head), head, email,
             f'Votre retour sur Confessio sur {(head.church or head.website).name}')
-        # Later mails carry the first one in their history, quotes included
-        quotes = get_report_quotes(thread, email) if created else []
+        quotes = get_report_quotes(thread, email)
         body, body_html = build_report_reply_bodies(
-            request.user.first_name or request.user.username, place, content, quotes)
+            request.user.first_name or request.user.username, place, content,
+            # Later mails carry the first one in their history, quotes included
+            quotes if created else [],
+            is_photo=quotes[-1].is_photo)
         messages.append(send_message(request, conversation, body, request.user,
                                      body_html=body_html))
 
@@ -274,7 +276,7 @@ def get_report_place(request: HttpRequest, head: Issue | Approval | FileNote | T
 
 def get_report_quotes(thread: ReportThread, email: str) -> list[ReportQuote]:
     return [ReportQuote(timezone.localtime(message.created_at).strftime('%d/%m/%Y'),
-                        get_report_body(message))
+                        get_report_body(message), is_photo=isinstance(message, FileNote))
             for message in [thread.head, *thread.comments] if message.email == email]
 
 
