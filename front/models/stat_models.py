@@ -17,7 +17,7 @@ class AutocompleteHit(TimeStampMixin):
     latitude = models.FloatField(null=True)
     longitude = models.FloatField(null=True)
     item_type = models.CharField(max_length=255)
-    item_name = models.CharField(max_length=255)
+    item_name = models.CharField(max_length=300)
     item_context = models.CharField(max_length=255)
     item_latitude = models.FloatField(null=True)
     item_longitude = models.FloatField(null=True)
