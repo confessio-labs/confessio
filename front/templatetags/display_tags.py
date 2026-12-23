@@ -143,9 +143,6 @@ def display_text_note(text_note: TextNote, request, show_moderation: bool = True
 
 @register.simple_tag
 def display_forbid_page_button(url: str, website: Website, request) -> str:
-    if not is_staff_user(request):
-        return ''
-
     if get_forbiddable_path(url, website.home_url) is None:
         return ''
 
