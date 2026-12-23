@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from typing import Optional
 from urllib.parse import urlparse
 
@@ -22,7 +20,6 @@ TIMEOUT = httpx.Timeout(
     write=DOWNLOAD_TIMEOUT / 8,
     pool=DOWNLOAD_TIMEOUT / 8,
 )
-HEAD_TIMEOUT = 5
 MAX_SIZE = 1_000_000
 
 
@@ -62,23 +59,6 @@ def get_content_length(url):
         return total_size
 
     return int(content_length)
-
-
-def get_last_modified(url: str) -> datetime | None:
-    try:
-        with httpx.Client() as client:
-            r = client.head(url, headers=get_headers(), timeout=HEAD_TIMEOUT,
-                            follow_redirects=True)
-            r.raise_for_status()
-        last_modified = parsedate_to_datetime(r.headers['last-modified'])
-    except (HTTPError, InvalidURL, KeyError, ValueError) as e:
-        info(f'no last modified date for {url}: {e!r}')
-        return None
-
-    if last_modified.tzinfo is None:
-        return last_modified.replace(tzinfo=timezone.utc)
-
-    return last_modified
 
 
 def count_bad_chars(content: str) -> int:

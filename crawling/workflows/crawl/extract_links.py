@@ -179,32 +179,8 @@ def get_a_tags(element: el) -> list[el.Tag]:
     return a_tags
 
 
-def get_relevant_url(link: el.Tag, full_url: str) -> str | None:
-    full_url = get_clean_full_url(full_url, keep_trailing_slash=True)
-    url_parsed = urlparse(full_url)
-
-    if len(full_url) > MAX_URL_LENGTH:
-        return None
-
-    if url_parsed.query:
-        full_url = clean_url_query(url_parsed)
-        url_parsed = urlparse(full_url)
-
-    if any(url_parsed.path.endswith(extension) for extension in IGNORED_EXTENSIONS):
-        return None
-
-    all_strings = link.find_all(string=lambda t: not isinstance(t, Comment),
-                                recursive=True)
-    text = ' '.join(all_strings).rstrip()
-    text = remove_unsafe_chars(text)
-
-    if is_obsolete_path(url_parsed.path):
-        return None
-
-    if not might_be_confession_link(url_parsed.path, text):
-        return None
-
-    return full_url
+def is_pdf_link(url_parsed: ParseResult) -> bool:
+    return url_parsed.scheme in ['http', 'https'] and url_parsed.path.lower().endswith('.pdf')
 
 
 def get_links(element: el, home_url: str, aliases_domains: set[str],
@@ -231,18 +207,44 @@ def get_links(element: el, home_url: str, aliases_domains: set[str],
             full_url = replace_scheme_and_hostname(url_parsed, new_url=home_url)
             url_parsed = urlparse(full_url)
 
-        # We ignore external links (ex: facebook page...)
-        if not is_internal_link(full_url, url_parsed, aliases_domains):
+        # We ignore external links (ex: facebook page...), except PDFs: parish websites often host
+        # them elsewhere (diocese, CMS storage, assets subdomain)
+        is_internal = is_internal_link(full_url, url_parsed, aliases_domains)
+        if not is_internal and not is_pdf_link(url_parsed):
             continue
 
         # We ignore forbidden paths and their children
-        if is_forbidden(url_parsed, home_url, forbidden_outer_paths, path_redirection,
-                        forbidden_paths):
+        if is_forbidden(url_parsed, home_url, forbidden_outer_paths if is_internal else set(),
+                        path_redirection, forbidden_paths):
             continue
 
-        relevant_url = get_relevant_url(link, full_url)
-        if relevant_url:
-            results[relevant_url] = None
+        full_url = get_clean_full_url(full_url, keep_trailing_slash=True)
+        url_parsed = urlparse(full_url)
+
+        if len(full_url) > MAX_URL_LENGTH:
+            # We ignore links that are too long
+            continue
+
+        # If the link contains parameters we remove the non-useful ones
+        if url_parsed.query:
+            full_url = clean_url_query(url_parsed)
+            url_parsed = urlparse(full_url)
+
+        # If this is a link to an image or a calendar we ignore it
+        if any(url_parsed.path.endswith(extension) for extension in IGNORED_EXTENSIONS):
+            continue
+
+        # Extract link text
+        all_strings = link.find_all(string=lambda t: not isinstance(t, Comment),
+                                    recursive=True)
+        text = ' '.join(all_strings).rstrip()
+        text = remove_unsafe_chars(text)
+
+        if is_obsolete_path(url_parsed.path):
+            continue
+
+        if might_be_confession_link(url_parsed.path, text):
+            results[full_url] = None
 
     return list(results)
 
@@ -261,45 +263,6 @@ def parse_content_links(content, home_url: str, aliases_domains: set[str],
                       path_redirection, forbidden_paths)
 
     return links
-
-
-def parse_external_pdf_links(content, aliases_domains: set[str],
-                             forbidden_paths: set[str]) -> list[str]:
-    """Parish websites often host their PDFs elsewhere: diocese, CMS storage, assets subdomain."""
-    try:
-        element = BeautifulSoup(content, 'html.parser', parse_only=SoupStrainer('a'))
-    except Exception as e:
-        print(e)
-        return []
-
-    results = {}
-    for link in get_a_tags(element):
-        if not link.has_attr('href'):
-            continue
-
-        full_url = str(link['href']).strip()
-        try:
-            url_parsed = urlparse(full_url)
-        except ValueError:
-            continue
-
-        if url_parsed.scheme not in ['http', 'https'] or not url_parsed.netloc:
-            continue
-
-        if not url_parsed.path.lower().endswith('.pdf'):
-            continue
-
-        if is_internal_link(full_url, url_parsed, aliases_domains):
-            continue
-
-        if any(url_parsed.path.startswith(path) for path in forbidden_paths):
-            continue
-
-        relevant_url = get_relevant_url(link, full_url)
-        if relevant_url:
-            results[relevant_url] = None
-
-    return list(results)
 
 
 def remove_http_https_duplicate(
