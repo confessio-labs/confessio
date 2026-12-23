@@ -420,6 +420,11 @@
                                             <input class="form-check-input" type="checkbox" name="mark_solved" value="1" id="mark-solved-{{ thread.head.uuid }}">
                                             <label class="form-check-label" for="mark-solved-{{ thread.head.uuid }}">Marquer le problème comme résolu</label>
                                         </div>
+                                    {% elif request|is_staff and thread.head.uuid in pending_moderation_thread_uuids %}
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="checkbox" name="validate_moderation" value="1" id="validate-moderation-{{ thread.head.uuid }}">
+                                            <label class="form-check-label" for="validate-moderation-{{ thread.head.uuid }}">Et aussi valider la modération</label>
+                                        </div>
                                     {% endif %}
                                     {% if request|is_staff %}
                                         {% for email in thread.emails %}

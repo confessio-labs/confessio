@@ -69,6 +69,12 @@
               <button type="submit" class="btn btn-primary">Envoyer</button>
             </div>
             <div class="messaging-thumbnails"></div>
+            {% if moderation and moderation.status != 'validated' %}
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" name="validate_moderation" value="1" id="validate-moderation">
+                <label class="form-check-label" for="validate-moderation">Et aussi valider la modération</label>
+              </div>
+            {% endif %}
           </form>
         {% else %}
           <form method="post" action="{% url 'messaging_new' %}" class="messaging-new"

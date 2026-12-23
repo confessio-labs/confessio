@@ -20,6 +20,7 @@ from front.services.card.report_thread_service import COMMENT_CLASS_AND_HEAD_FIE
     ReportThread
 from front.services.messaging.messaging_service import get_or_create_report_conversation, \
     send_message
+from front.services.pending_moderation_service import validate_pending_moderations
 from registry.models import Church, Website
 from registry.models.base_moderation_models import ModerationStatus
 from core.services.admin_email_service import send_email_to_admin
@@ -196,6 +197,8 @@ def new_report(request, website: Website) -> str:
         head = get_thread_head(website, main_report_uuid)
         if request.POST.get('mark_solved') and isinstance(head, Issue):
             solve_issue(head)
+        if request.POST.get('validate_moderation'):
+            validate_pending_moderations(head, request.user)
         if content:
             messages = reply_by_email(request, head, content,
                                       request.POST.getlist('reply_to_email'))
