@@ -2,7 +2,7 @@ from attaching.models import FileNote, TextNote
 from attaching.public_service import attaching_extract_text_note, \
     attaching_recognize_and_extract_file_note
 from attaching.services.file_note_service import get_file_note_html
-from attaching.services.text_note_service import get_text_note_html
+from attaching.services.text_note_service import get_text_note_html_with_header
 from core.management.abstract_command import AbstractCommand
 from crawling.public_workflow import crawling_get_extracted_v2_html_list
 
@@ -16,7 +16,7 @@ class Command(AbstractCommand):
         text_notes = TextNote.objects.filter(censored_at__isnull=True, prunings__isnull=True)
         nb_text_notes = 0
         for text_note in text_notes:
-            if crawling_get_extracted_v2_html_list(get_text_note_html(text_note)):
+            if crawling_get_extracted_v2_html_list(get_text_note_html_with_header(text_note)):
                 attaching_extract_text_note(text_note)
                 nb_text_notes += 1
 

@@ -1,6 +1,6 @@
 from attaching.models import FileNote, PdfRecognition, TextNote
 from attaching.services.file_note_service import get_file_note_html
-from attaching.services.text_note_service import get_text_note_html
+from attaching.services.text_note_service import get_text_note_html_with_header
 from attaching.services.upload_file_note_service import get_file_note_public_url
 from attaching.workflows.recognize.recognize_image_with_llm import (get_html_from_image, get_prompt,
                                                                     get_llm_model)
@@ -77,7 +77,7 @@ def extract_file_note(file_note: FileNote):
 
 
 def extract_text_note(text_note: TextNote):
-    extract_html_into_prunings(get_text_note_html(text_note), text_note)
+    extract_html_into_prunings(get_text_note_html_with_header(text_note), text_note)
 
 
 def extract_html_into_prunings(html: str | None, note: FileNote | TextNote):

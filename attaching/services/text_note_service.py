@@ -71,6 +71,11 @@ def get_text_note_html(text_note: TextNote) -> str:
     return linebreaks(text_note.content, autoescape=True)
 
 
+def get_text_note_html_with_header(text_note: TextNote) -> str:
+    # the note may not say it is about confessions, and would be dropped before the LLM
+    return f'<p>Confessions</p>\n{get_text_note_html(text_note)}'
+
+
 def too_many_recent_text_notes() -> bool:
     last_30_days = timezone.now() - timedelta(days=30)
     return TextNote.objects.filter(created_at__gt=last_30_days).count() > MAX_TEXT_NOTES_IN_30_DAYS

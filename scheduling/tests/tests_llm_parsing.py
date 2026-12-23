@@ -99,6 +99,7 @@ class LlmParsingTests(unittest.TestCase):
             'st-charles',
             'st-sulpice',
             'angers',
+            'avranches',
         ]
 
     def test_llm_parsing(self):
