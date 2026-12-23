@@ -13,15 +13,16 @@
                     {% with scraping_counter=parsings_and_prunings.all_scrapings_by_parsing_uuid|get_item:parsing.uuid|length %}
                         {% if scraping_counter > 1 %}<span><small class="text-muted">(et {{ scraping_counter|subtract:1 }} autres pages)</small></span>{% endif %}
                     {% endwith %}
+                    {% display_forbid_page_button scraping.url website request %}
                     {% if request|is_staff %}
-                        {% with all_scrapings=parsings_and_prunings.all_scrapings_by_parsing_uuid|get_item:parsing.uuid %}
-                            {% for page in all_scrapings %}
+                        {% for other_scraping in parsings_and_prunings.all_scrapings_by_parsing_uuid|get_item:parsing.uuid %}
+                            {% if other_scraping.uuid != scraping.uuid %}
                                 <div class="small">
-                                    {% if all_scrapings|length > 1 %}<a href="{{ page.url }}">{{ page.url }}</a>{% endif %}
-                                    {% display_forbid_page_button page.url website request %}
+                                    <a href="{{ other_scraping.url }}">{{ other_scraping.url }}</a>
+                                    {% display_forbid_page_button other_scraping.url website request %}
                                 </div>
-                            {% endfor %}
-                        {% endwith %}
+                            {% endif %}
+                        {% endfor %}
                     {% endif %}
                 </div>
             {% elif parsings_and_prunings.text_note_by_parsing_uuid|get_item:parsing.uuid %}
