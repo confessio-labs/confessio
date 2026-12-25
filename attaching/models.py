@@ -3,6 +3,7 @@ from simple_history.models import HistoricalRecords
 
 from core.models.base_models import BaseComment, BaseNote, TimeStampMixin
 from core.utils.llm_utils import LLMProvider
+from crawling.utils.url_utils import MAX_URL_LENGTH
 from registry.models import ModerationMixin
 
 
@@ -45,7 +46,7 @@ class FileNoteComment(BaseComment):
 
 
 class PdfRecognition(TimeStampMixin):
-    pdf_url = models.URLField(max_length=300)
+    pdf_url = models.URLField(max_length=MAX_URL_LENGTH)
     pdf_sha256 = models.CharField(max_length=64, unique=True)
     llm_html = models.TextField(null=True, blank=True)
     llm_provider = models.CharField(choices=LLMProvider.choices(), null=True, blank=True)
