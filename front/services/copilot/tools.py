@@ -99,7 +99,7 @@ def fetch_url(url: str) -> dict:
 
 
 def google_search(query: str) -> dict:
-    """Google Programmable Search. Returns {results:[{title, link, snippet}]} or {error}."""
+    """Google search via Bright Data. Returns {results:[{title, link, snippet}]} or {error}."""
     from registry.utils.google_search_api_utils import get_google_search_results
     try:
         results = get_google_search_results(query)
