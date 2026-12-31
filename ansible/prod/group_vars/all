@@ -76,10 +76,9 @@ openai_api_key: "{{ lookup('ansible.builtin.env', 'PROD_OPENAI_API_KEY') }}"
 openai_api_key_recognize: "{{ lookup('ansible.builtin.env', 'PROD_OPENAI_API_KEY_RECOGNIZE') }}"
 openai_api_key_copilot: "{{ lookup('ansible.builtin.env', 'PROD_OPENAI_API_KEY_COPILOT') }}"
 
-# Google API and Bright Data (Google search) creds
+# Google API and Serper (Google search) creds
 google_api_key: "{{ lookup('ansible.builtin.env', 'PROD_GOOGLE_API_KEY') }}"
-brightdata_api_key: "{{ lookup('ansible.builtin.env', 'PROD_BRIGHTDATA_API_KEY') }}"
-brightdata_serp_zone: "{{ lookup('ansible.builtin.env', 'PROD_BRIGHTDATA_SERP_ZONE') }}"
+serper_api_key: "{{ lookup('ansible.builtin.env', 'PROD_SERPER_API_KEY') }}"
 google_maps_api_key: "{{ lookup('ansible.builtin.env', 'PROD_GOOGLE_MAPS_API_KEY') }}"
 
 # TrouverUneMesse API key
