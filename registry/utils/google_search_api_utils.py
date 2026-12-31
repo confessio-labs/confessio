@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse
 
 import requests
 from pydantic import BaseModel
@@ -8,34 +9,25 @@ class GoogleApiResult(BaseModel):
     title: str
     link: str
     display_link: str
-    formatted_url: str
     snippet: str | None
 
 
 def get_google_search_results(query: str) -> list[GoogleApiResult]:
-    # PSE stands for Programmable Search Engine
-    google_pse_id = os.getenv("GOOGLE_PSE_ID")
-    google_api_key = os.getenv("GOOGLE_API_KEY")
-
-    url = 'https://www.googleapis.com/customsearch/v1'
-    params = {
-        'key': google_api_key,
-        'cx': google_pse_id,
-        'q': query
-    }
-    response = requests.get(url, params=params)
-    results = response.json()
-    if 'items' not in results or not results['items']:
-        return []
+    response = requests.post(
+        'https://google.serper.dev/search',
+        headers={'X-API-KEY': os.getenv('SERPER_API_KEY')},
+        json={'q': query, 'gl': 'fr', 'hl': 'fr'},
+        timeout=30,
+    )
+    response.raise_for_status()
 
     items = []
-    for item in results['items']:
+    for item in response.json().get('organic') or []:
         items.append(GoogleApiResult(
             title=item['title'],
             link=item['link'],
-            display_link=item['displayLink'],
-            formatted_url=item['formattedUrl'],
-            snippet=item['snippet'] if 'snippet' in item else None,
+            display_link=urlparse(item['link']).netloc,
+            snippet=item.get('snippet'),
         ))
 
     return items
@@ -44,4 +36,5 @@ def get_google_search_results(query: str) -> list[GoogleApiResult]:
 if __name__ == '__main__':
     from dotenv import load_dotenv
     load_dotenv()
-    print(get_google_search_results("paroisse Sommières 30"))
+    for result in get_google_search_results("paroisse Sommières 30"):
+        print(result)
