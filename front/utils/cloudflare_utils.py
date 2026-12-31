@@ -15,21 +15,9 @@ def verify_token(token: str | None) -> bool:
         'response': token,
     }
 
-    try:
-        with httpx.Client() as client:
-            response = client.post(url, json=payload)
-    except httpx.HTTPError as e:
-        print(f"Cloudflare Turnstile verification unreachable: {e!r}")
-        return False
-
-    try:
+    with httpx.Client() as client:
+        response = client.post(url, json=payload)
         outcome = response.json()
-    except ValueError:
-        # siteverify occasionally answers with a non-JSON body; the visitor gets the failure page
-        # with their fields kept rather than a 500.
-        print(f"Cloudflare Turnstile verification returned non-JSON: "
-              f"status={response.status_code} body={response.text[:200]!r}")
-        return False
 
     if outcome.get('success'):
         return True
