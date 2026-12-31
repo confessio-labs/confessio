@@ -3,7 +3,10 @@ import os
 import httpx
 
 
-def verify_token(token: str) -> bool:
+def verify_token(token: str | None) -> bool:
+    if not token:
+        return False
+
     cloudflare_turnstile_secret_key = os.environ.get('CLOUDFLARE_TURNSTILE_SECRET_KEY', '')
 
     url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
